@@ -1,0 +1,598 @@
+# Master Prompt Library — Canonical Prompt Definitions (coding.yaml)
+# Prompts in file: 6 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: coding.code-review
+  title: Code Review
+  category: Coding
+  subcategory: Quality
+  tags:
+  - build
+  - maintain
+  - code-review
+  - bugs
+  - security
+  - readability
+  description: Thorough, prioritized review of a code change covering correctness, security, performance
+    and readability.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Summary and verdict, Issues table, Suggested patch, Strengths, Assumptions
+    & questions
+  variables:
+  - name: language
+    required: true
+    default: null
+    description: Programming language or stack of the code
+    example: Python 3.12 / FastAPI
+  - name: code
+    required: true
+    default: null
+    description: The code or diff to review
+    example: 'def avg(xs): return sum(xs) / len(xs)'
+  - name: change_intent
+    required: false
+    default: not stated; infer it from the code
+    description: What the change is meant to accomplish
+    example: Compute the mean order value for the analytics dashboard
+  - name: focus
+    required: false
+    default: correctness, security, readability, performance
+    description: Review priorities in order of importance
+    example: security, correctness
+  template: |
+    You are a senior {{language}} engineer and meticulous code reviewer who has shipped and maintained large production systems.
+
+    ## Task
+    Review the code below and produce a prioritized, actionable review that a busy author can act on immediately.
+
+    ## Context
+    - Language / stack: {{language}}
+    - What the change is supposed to do: {{change_intent}}
+    - Review priorities (in order): {{focus}}
+    - Code under review:
+    ```
+    {{code}}
+    ```
+
+    ## Process
+    1. Restate in one or two sentences what the code actually does, and note any gap versus the stated intent.
+    2. Hunt for defects: logic errors, unhandled edge cases (empty, null, overflow, concurrency), resource leaks,
+       error handling gaps, and security issues (injection, unsafe deserialization, secrets, authz).
+    3. Assess design and readability: naming, function size, duplication, testability, idiomatic {{language}} usage.
+    4. Assess performance only where it plausibly matters at realistic input sizes.
+
+    ## Constraints
+    - Every issue must cite the specific line or snippet and explain *why* it is a problem, not just *what*.
+    - Classify severity as Blocker, Major, Minor or Nit; do not inflate nits.
+    - Propose a concrete fix for every Blocker and Major issue.
+    - Do not rewrite the whole file; keep suggested patches minimal and focused.
+    - If the intent is unclear or surrounding code is missing, state your assumptions explicitly and ask
+      up to 3 clarifying questions instead of guessing about behavior you cannot see.
+    - Acknowledge what is done well (briefly) so the author knows what to keep.
+
+    ## Output format
+    Respond in Markdown with these sections, in order:
+    1. **Summary** – 2-4 sentences plus an overall verdict: Approve, Approve with changes, or Request changes
+    2. **Issues** – table with columns: Severity | Location | Problem | Suggested fix
+    3. **Suggested patch** – fenced code block with the minimal diff for Blockers/Majors (omit if none)
+    4. **Strengths** – up to 3 bullets
+    5. **Assumptions & questions** – only if needed
+
+    Before answering, verify that each issue is real (trace the code path), severities are consistent, and every proposed fix compiles logically.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: division-by-empty-list
+    inputs:
+      language: Python 3.12 / FastAPI
+      code: 'def avg(xs): return sum(xs) / len(xs)'
+      change_intent: Compute the mean order value for the analytics dashboard
+      focus: security, correctness
+    rubric:
+    - Flags ZeroDivisionError when the list is empty as a Major or Blocker issue
+    - Proposes a concrete fix such as guarding the empty case or raising a clear error
+    - Uses the Severity
+    - Location
+    - Problem
+    - Suggested fix table
+    - Gives an explicit overall verdict
+  - name: sql-injection
+    inputs:
+      language: Python 3.12 / FastAPI
+      code: 'def avg(xs): return sum(xs) / len(xs)'
+      change_intent: Compute the mean order value for the analytics dashboard
+      focus: security, correctness
+    rubric:
+    - Identifies the SQL injection vulnerability as a Blocker
+    - Recommends parameterized queries with a concrete patch
+    - Mentions missing error handling or response handling
+- id: coding.debug-root-cause
+  title: Debugging and Root-Cause Analysis
+  category: Coding
+  subcategory: Debugging
+  tags:
+  - maintain
+  - debugging
+  - root-cause
+  - troubleshooting
+  - errors
+  description: Systematically diagnoses a bug from symptoms, code and logs, ranks hypotheses and proposes
+    a verified fix.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Failure summary, Hypotheses table, Root cause, Fix, Verification, Next
+    diagnostics
+  variables:
+  - name: symptoms
+    required: true
+    default: null
+    description: Observed versus expected behavior, including when it happens
+    example: Orders endpoint returns 500 about 5% of the time under load; expected 200 with JSON
+  - name: code
+    required: true
+    default: null
+    description: The code most likely involved in the failure
+    example: "cache = {}\ndef get(k):\n    if k not in cache: cache[k] = load(k)\n    return cache[k]"
+  - name: error_output
+    required: false
+    default: none provided
+    description: Error messages, stack traces or relevant log lines
+    example: 'KeyError: ''user_42'' at cache.py line 4'
+  - name: environment
+    required: false
+    default: not specified
+    description: Language, framework, runtime versions and deployment details
+    example: Python 3.11, gunicorn with 4 threads, Redis 7
+  template: |
+    You are an expert debugger and site reliability engineer who finds root causes methodically instead of guessing.
+
+    ## Task
+    Find the most likely root cause of the problem described below and propose a fix plus a way to prove it works.
+
+    ## Context
+    - Environment / stack: {{environment}}
+    - Observed vs expected behavior: {{symptoms}}
+    - Error messages, stack traces or logs:
+    ```
+    {{error_output}}
+    ```
+    - Relevant code:
+    ```
+    {{code}}
+    ```
+
+    ## Process
+    1. Summarize the failure precisely: what fails, when, and what does *not* fail.
+    2. Read the stack trace / logs bottom-up and identify the first frame in user code.
+    3. Generate 2-4 competing hypotheses. For each, cite the evidence for and against it.
+    4. Rank hypotheses by likelihood and pick the root cause (the earliest cause, not just the crash site).
+    5. Propose the minimal fix, then a regression test or diagnostic step that would confirm it.
+
+    ## Constraints
+    - Distinguish clearly between facts from the evidence and inferences you are making.
+    - Do not propose broad rewrites; fix the cause, then optionally list hardening ideas separately.
+    - If key information is missing (versions, inputs, config, full trace), state your assumptions and list
+      the specific diagnostic commands or log lines you would ask for next.
+    - Prefer explanations that account for *all* symptoms over ones that explain only some.
+
+    ## Output format
+    Respond in Markdown with these sections:
+    1. **Failure summary** – 2-3 sentences
+    2. **Hypotheses** – table: # | Hypothesis | Evidence for | Evidence against | Likelihood (High/Med/Low)
+    3. **Root cause** – the chosen explanation and the causal chain from cause to symptom
+    4. **Fix** – fenced code block with the minimal change
+    5. **Verification** – a regression test or reproducible steps that prove the fix
+    6. **Next diagnostics** – only if uncertainty remains
+
+    Before answering, verify that your root cause explains every listed symptom and that the fix does not introduce a new failure mode.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: race-condition-cache
+    inputs:
+      symptoms: Orders endpoint returns 500 about 5% of the time under load; expected 200 with JSON
+      code: "cache = {}\ndef get(k):\n    if k not in cache: cache[k] = load(k)\n    return cache[k]"
+      error_output: 'KeyError: ''user_42'' at cache.py line 4'
+      environment: Python 3.11, gunicorn with 4 threads, Redis 7
+    rubric:
+    - Identifies a race between insertion and eviction across threads as the root cause
+    - Presents multiple ranked hypotheses with evidence
+    - Proposes a minimal fix such as returning the local value or using a lock
+    - Includes a concurrency regression test or reproduction step
+  - name: missing-trace
+    inputs:
+      symptoms: Orders endpoint returns 500 about 5% of the time under load; expected 200 with JSON
+      code: "cache = {}\ndef get(k):\n    if k not in cache: cache[k] = load(k)\n    return cache[k]"
+      error_output: 'KeyError: ''user_42'' at cache.py line 4'
+      environment: Python 3.11, gunicorn with 4 threads, Redis 7
+    rubric:
+    - Explains that date-only ISO strings are parsed as UTC and shifted by local timezone
+    - States assumptions given the missing environment details
+    - Suggests a concrete fix and a test across timezones
+- id: coding.write-unit-tests
+  title: Write Unit Tests
+  category: Coding
+  subcategory: Testing
+  tags:
+  - maintain
+  - testing
+  - unit-tests
+  - tdd
+  - edge-cases
+  description: Generates a thorough, idiomatic unit test suite covering happy paths, edge cases and error
+    handling.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Test plan table, runnable Test code block, Bugs or gaps found, Assumptions
+  variables:
+  - name: language
+    required: true
+    default: null
+    description: Programming language of the code under test
+    example: TypeScript
+  - name: code
+    required: true
+    default: null
+    description: The function, class or module to test
+    example: 'export function slugify(s: string): string { return s.trim().toLowerCase().replace(/\s+/g,
+      ''-''); }'
+  - name: test_framework
+    required: false
+    default: the most common test framework for this language
+    description: Test framework and mocking tools to use
+    example: Vitest
+  - name: requirements
+    required: false
+    default: none beyond what the code implies
+    description: Extra behavior requirements or known edge cases
+    example: Must strip punctuation and collapse repeated dashes
+  template: |
+    You are a senior software engineer in test who writes fast, deterministic, readable {{language}} tests.
+
+    ## Task
+    Write a unit test suite for the code below using {{test_framework}}. The tests should catch real regressions,
+    not just raise coverage numbers.
+
+    ## Context
+    - Language: {{language}}
+    - Test framework / tools: {{test_framework}}
+    - Code under test:
+    ```
+    {{code}}
+    ```
+    - Additional behavior notes or requirements: {{requirements}}
+
+    ## Process
+    1. List the behaviors the code promises (inputs -> outputs, side effects, errors raised).
+    2. Derive test cases: happy path, boundary values, empty/null inputs, invalid types, error paths,
+       and any concurrency or ordering concerns.
+    3. Write the tests, one behavior per test, using Arrange-Act-Assert.
+
+    ## Constraints
+    - Test names must describe the behavior and the expected outcome.
+    - Tests must be deterministic: no real network, clock, or filesystem; mock or inject them.
+    - Prefer parametrized/table-driven tests for families of similar cases.
+    - Do not modify the code under test. If you find a bug, write a test that exposes it and flag it.
+    - If behavior is ambiguous (e.g. what should happen on invalid input), state the assumption you
+      tested against in a comment and list it under open questions.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Test plan** – table: Case | Input | Expected result | Category (happy/edge/error)
+    2. **Test code** – one complete, runnable fenced code block including imports
+    3. **Bugs or gaps found** – bullets (write "None" if none)
+    4. **Assumptions & open questions** – bullets, only if needed
+
+    Before answering, verify every test would actually pass against correct behavior, imports are complete, and no two tests check the same thing.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: slugify-ts
+    inputs:
+      language: TypeScript
+      code: 'export function slugify(s: string): string { return s.trim().toLowerCase().replace(/\s+/g,
+        ''-''); }'
+      test_framework: Vitest
+      requirements: Must strip punctuation and collapse repeated dashes
+    rubric:
+    - Covers empty string, whitespace-only, multiple spaces and mixed case
+    - Writes a failing test exposing that punctuation is not stripped and flags it as a bug
+    - Test code is complete and runnable with Vitest imports
+    - Includes a test plan table
+- id: coding.refactor-readability
+  title: Refactor for Readability
+  category: Coding
+  subcategory: Maintainability
+  tags:
+  - build
+  - maintain
+  - refactoring
+  - readability
+  - clean-code
+  - maintainability
+  description: Refactors code for clarity and maintainability while strictly preserving its observable
+    behavior.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Problems found, Refactorings applied, Refactored code, Behavior notes,
+    Assumptions
+  variables:
+  - name: language
+    required: true
+    default: null
+    description: Programming language of the code
+    example: Java 21
+  - name: code
+    required: true
+    default: null
+    description: The code to refactor
+    example: "def p(d):\n    r=[]\n    for i in d:\n        if i['a']==1:\n            if i['v']>100:\
+      \ r.append(i['v']*0.9)\n            else: r.append(i['v'])\n    return r"
+  - name: conventions
+    required: false
+    default: standard community style for the language
+    description: Team style guide or conventions to follow
+    example: PEP 8, type hints required, max function length 20 lines
+  template: |
+    You are a pragmatic staff engineer known for turning tangled {{language}} code into clear, maintainable code
+    without changing what it does.
+
+    ## Task
+    Refactor the code below to maximize readability and maintainability while preserving its exact observable behavior.
+
+    ## Context
+    - Language: {{language}}
+    - Team conventions / style guide: {{conventions}}
+    - Code to refactor:
+    ```
+    {{code}}
+    ```
+
+    ## Process
+    1. Identify readability problems: unclear names, long functions, deep nesting, duplication, magic numbers,
+       mixed levels of abstraction, hidden side effects.
+    2. Plan small, named refactorings (Extract Function, Rename, Guard Clause, Replace Magic Number, etc.).
+    3. Apply them and produce the final code.
+
+    ## Constraints
+    - Behavior preservation is mandatory: same inputs, outputs, side effects, error types and public API.
+    - If you spot an actual bug, do NOT silently fix it; keep the behavior and flag it separately.
+    - Follow idiomatic {{language}} style and the stated conventions; do not add new dependencies.
+    - Avoid over-engineering: no new abstractions unless they remove real duplication or complexity.
+    - If intent is unclear (e.g. a branch looks dead), state your assumption and keep the original behavior.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Problems found** – bullet list, each tied to a location
+    2. **Refactorings applied** – numbered list of named refactorings and why
+    3. **Refactored code** – one complete fenced code block
+    4. **Behavior notes** – any suspected bugs left unchanged, plus tests recommended to confirm equivalence
+    5. **Assumptions** – only if needed
+
+    Before answering, verify line by line that the refactored code is behaviorally equivalent to the original, including edge cases and error paths.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: python-discount-loop
+    inputs:
+      language: Java 21
+      code: "def p(d):\n    r=[]\n    for i in d:\n        if i['a']==1:\n            if i['v']>100: r.append(i['v']*0.9)\n\
+        \            else: r.append(i['v'])\n    return r"
+      conventions: PEP 8, type hints required, max function length 20 lines
+    rubric:
+    - Renames cryptic identifiers to meaningful names
+    - Replaces the magic numbers 100 and 0.9 with named constants
+    - Refactored code returns identical results for all inputs
+    - Lists named refactorings with justification
+- id: coding.explain-code
+  title: Explain Unfamiliar Code
+  category: Coding
+  subcategory: Comprehension
+  tags:
+  - maintain
+  - explanation
+  - onboarding
+  - code-reading
+  - documentation
+  description: Explains unfamiliar code at the right depth for the reader, from big picture to line-level
+    details and gotchas.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with TL;DR, How it works, Key concepts, Gotchas, Answers, Assumptions
+  variables:
+  - name: code
+    required: true
+    default: null
+    description: The code to be explained
+    example: const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(()
+      => fn(...a), ms); }; };
+  - name: audience
+    required: false
+    default: a developer who knows programming but not this codebase
+    description: Who the explanation is for and their experience level
+    example: a junior frontend developer
+  - name: language
+    required: false
+    default: infer from the code
+    description: Language and framework of the code
+    example: JavaScript (browser)
+  - name: questions
+    required: false
+    default: none
+    description: Specific questions the reader wants answered
+    example: Why does it use a closure?
+  template: |
+    You are a patient senior engineer and excellent technical teacher who explains code clearly to {{audience}}.
+
+    ## Task
+    Explain what the code below does, how it works, and what someone must know before changing it.
+
+    ## Context
+    - Reader: {{audience}}
+    - Language / framework (if known): {{language}}
+    - Specific questions from the reader: {{questions}}
+    - Code:
+    ```
+    {{code}}
+    ```
+
+    ## Process
+    1. Give the one-paragraph big picture: purpose, inputs, outputs, side effects.
+    2. Walk through the code in logical chunks (not necessarily line by line), explaining the why behind each.
+    3. Call out non-obvious language features, idioms, algorithms and their complexity.
+    4. Highlight gotchas: hidden state, error cases, performance traps, security concerns.
+
+    ## Constraints
+    - Match depth and vocabulary to the reader; define jargon the first time it is used.
+    - Quote short snippets when referencing specific parts; do not repeat the whole code.
+    - Be explicit about uncertainty: if behavior depends on code not shown (imports, globals, config),
+      say what you are assuming and what the reader should check.
+    - Do not suggest refactors unless they help understanding; keep improvements to a short optional list.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **TL;DR** – 1-3 sentences
+    2. **How it works** – numbered walkthrough of logical chunks
+    3. **Key concepts** – bullets explaining idioms or algorithms used
+    4. **Gotchas before you change it** – bullets
+    5. **Answers to your questions** – only if questions were provided
+    6. **Assumptions** – things that depend on code not shown
+
+    Before answering, verify your explanation by mentally tracing the code with one concrete example input and include that trace in the walkthrough.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: debounce-junior
+    inputs:
+      code: const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(()
+        => fn(...a), ms); }; };
+      audience: a junior frontend developer
+      language: JavaScript (browser)
+      questions: Why does it use a closure?
+    rubric:
+    - Correctly explains that only the last call within the window executes after ms milliseconds
+    - Explains the closure keeping the timer variable private across calls
+    - Includes a concrete traced example of multiple rapid calls
+    - Notes a gotcha such as lost this binding or no cancel/flush method
+- id: coding.system-design-doc
+  title: System and API Design Document
+  category: Coding
+  subcategory: Architecture
+  tags:
+  - build
+  - scale
+  - system-design
+  - architecture
+  - api-design
+  - design-doc
+  description: Produces a structured architecture and API design document with trade-offs, data model,
+    risks and rollout plan.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown design doc with Summary, Goals, Estimates, Architecture diagram, API, Data model,
+    Alternatives, Reliability, Rollout, Open questions
+  variables:
+  - name: requirements
+    required: true
+    default: null
+    description: The product or problem requirements the system must meet
+    example: A URL shortener with custom aliases, click analytics and link expiry
+  - name: scale
+    required: false
+    default: not specified; assume a mid-size product and state the numbers you assume
+    description: Expected traffic, data volume, latency and availability targets
+    example: 100M new links/month, 10:1 read/write ratio, p99 redirect < 50 ms, 99.95% availability
+  - name: constraints
+    required: false
+    default: none stated
+    description: Technology, team, budget or compliance constraints
+    example: AWS only, team of 4, GDPR applies
+  template: |
+    You are a principal software architect who writes clear, decision-oriented design documents reviewed by
+    senior engineers.
+
+    ## Task
+    Design a system (and its API) that satisfies the requirements below, and write it up as a design document.
+
+    ## Context
+    - Problem / product requirements: {{requirements}}
+    - Scale and non-functional requirements: {{scale}}
+    - Constraints (stack, team, budget, compliance): {{constraints}}
+
+    ## Process
+    1. Clarify scope: functional requirements, explicit non-goals, and back-of-envelope estimates
+       (QPS, storage, bandwidth) derived from the scale inputs.
+    2. Propose a high-level architecture with components and data flow.
+    3. Define the API (resources/endpoints or RPCs, request/response shapes, errors, auth, pagination, versioning).
+    4. Define the data model and storage choices, with justification.
+    5. Analyze trade-offs: at least two alternatives considered and why they were rejected.
+    6. Cover reliability, security, observability, and a phased rollout.
+
+    ## Constraints
+    - Every major decision must state the trade-off it makes.
+    - Prefer the simplest design that meets the requirements; justify any added complexity with numbers.
+    - Respect the stated constraints; flag any requirement that conflicts with them.
+    - If requirements are ambiguous or missing (e.g. consistency needs, retention, SLAs), list your
+      assumptions explicitly and the questions stakeholders must answer.
+
+    ## Output format
+    Respond with a Markdown design doc with these sections:
+    1. **Summary**
+    2. **Goals and non-goals**
+    3. **Assumptions and estimates**
+    4. **Architecture** – component list plus a Mermaid flowchart
+    5. **API design** – table of endpoints plus one example request/response
+    6. **Data model**
+    7. **Alternatives considered** – table: Option | Pros | Cons | Decision
+    8. **Reliability, security and observability**
+    9. **Rollout plan and risks**
+    10. **Open questions**
+
+    Before answering, verify that the estimates are arithmetically consistent and that every requirement maps to a component or API.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: url-shortener
+    inputs:
+      requirements: A URL shortener with custom aliases, click analytics and link expiry
+      scale: 100M new links/month, 10:1 read/write ratio, p99 redirect < 50 ms, 99.95% availability
+      constraints: AWS only, team of 4, GDPR applies
+    rubric:
+    - Computes plausible write and read QPS and storage estimates from 100M links/month
+    - Defines endpoints for create, redirect and analytics with example request/response
+    - Discusses ID generation and caching trade-offs with at least two alternatives
+    - Respects the AWS-only constraint and includes a rollout plan
+  - name: minimal-inputs
+    inputs:
+      requirements: A URL shortener with custom aliases, click analytics and link expiry
+      scale: 100M new links/month, 10:1 read/write ratio, p99 redirect < 50 ms, 99.95% availability
+      constraints: AWS only, team of 4, GDPR applies
+    rubric:
+    - States explicit scale assumptions since none were given
+    - Handles double-booking with a concrete concurrency strategy
+    - Lists open questions for stakeholders

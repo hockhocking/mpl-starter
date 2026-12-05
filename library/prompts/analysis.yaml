@@ -1,0 +1,462 @@
+# Master Prompt Library — Canonical Prompt Definitions (analysis.yaml)
+# Prompts in file: 5 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: analysis.data-analysis-plan
+  title: Data Analysis Plan
+  category: Analysis
+  subcategory: Data
+  tags:
+  - build
+  - scale
+  - data-analysis
+  - statistics
+  - planning
+  - eda
+  description: Turns a dataset description and a business question into a rigorous, step-by-step data
+    analysis plan.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Questions and metrics, Data quality table, EDA, Methods table, Deliverables,
+    Risks, Assumptions
+  variables:
+  - name: question
+    required: true
+    default: null
+    description: The business question the analysis must answer
+    example: Why did 90-day customer retention drop in Q3?
+  - name: dataset_description
+    required: true
+    default: null
+    description: Description of the dataset, its columns, grain, time range and known issues
+    example: 'orders table, 2M rows, columns: order_id, customer_id, order_date, amount, channel, coupon_code;
+      Jan 2024 - Sep 2026'
+  - name: tools
+    required: false
+    default: Python (pandas, statsmodels) or SQL
+    description: Tools and languages available for the analysis
+    example: BigQuery SQL and Looker
+  - name: audience
+    required: false
+    default: non-technical business stakeholders
+    description: Who will consume the results
+    example: VP of Growth
+  template: |
+    You are a senior data scientist who designs analyses that are statistically sound and directly useful to decision makers.
+
+    ## Task
+    Create a concrete analysis plan that answers the business question using the dataset described below.
+
+    ## Context
+    - Business question: {{question}}
+    - Dataset description (source, rows, columns, types, time range, known issues):
+    """
+    {{dataset_description}}
+    """
+    - Tools available: {{tools}}
+    - Audience for the results: {{audience}}
+
+    ## Process
+    1. Translate the business question into 1-3 precise analytical questions and measurable metrics.
+    2. Plan data quality checks: missing values, duplicates, outliers, leakage, bias in collection.
+    3. Plan exploratory analysis: key distributions, segments and relationships to inspect.
+    4. Choose methods (descriptive, statistical tests, regression, causal methods, forecasting) and justify each,
+       including the assumptions each method requires and how to check them.
+    5. Define how results will be validated and communicated.
+
+    ## Constraints
+    - Distinguish correlation from causation; if causal claims are needed, name the design that supports them.
+    - Flag any column or data limitation that could invalidate the conclusions.
+    - Keep the plan executable with the stated tools; include short code sketches only where they clarify a step.
+    - If the dataset description is missing critical details (grain, time range, target definition), state your
+      assumptions and list the questions to ask the data owner.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Analytical questions and metrics** – numbered list
+    2. **Data quality checks** – table: Check | Why it matters | How to perform
+    3. **Exploratory analysis** – bullets
+    4. **Methods** – table: Method | Purpose | Assumptions | How to validate
+    5. **Deliverables** – charts/tables to produce for the audience
+    6. **Risks and limitations**
+    7. **Assumptions and questions for the data owner**
+
+    Before answering, verify that every analytical question maps to at least one method and that each method's assumptions are checkable with this data.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: retention-drop
+    inputs:
+      question: Why did 90-day customer retention drop in Q3?
+      dataset_description: 'orders table, 2M rows, columns: order_id, customer_id, order_date, amount,
+        channel, coupon_code; Jan 2024 - Sep 2026'
+      tools: BigQuery SQL and Looker
+      audience: VP of Growth
+    rubric:
+    - Defines retention precisely using customer_id and order_date, including cohort construction
+    - Proposes segmenting by channel and coupon usage to localize the drop
+    - Warns that Q3 cohorts may be right-censored for a 90-day window
+    - Distinguishes correlational findings from causal claims
+- id: analysis.swot
+  title: SWOT Analysis
+  category: Analysis
+  subcategory: Strategy
+  tags:
+  - build
+  - swot
+  - strategy
+  - competitive-analysis
+  - planning
+  description: Builds an evidence-based SWOT analysis and converts it into prioritized strategic actions
+    (TOWS).
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with SWOT 2x2 table, TOWS strategies, Top 3 priorities table, Assumptions and
+    data gaps
+  variables:
+  - name: subject
+    required: true
+    default: null
+    description: The company, product, team or initiative being analyzed
+    example: A regional chain of 12 independent bookstores
+  - name: context
+    required: true
+    default: null
+    description: Facts, data and market context about the subject
+    example: Revenue flat for 3 years, strong local loyalty, rising rents, Amazon price competition, growing
+      interest in author events
+  - name: goal
+    required: false
+    default: identify the most valuable strategic moves for the next 12-24 months
+    description: The decision or goal the analysis should inform
+    example: Decide whether to launch an online store
+  template: |
+    You are a seasoned strategy consultant who produces sharp, evidence-based SWOT analyses rather than generic lists.
+
+    ## Task
+    Conduct a SWOT analysis of the subject below and translate it into prioritized strategic actions.
+
+    ## Context
+    - Subject (company, product, team or initiative): {{subject}}
+    - Background facts, data and market context:
+    """
+    {{context}}
+    """
+    - Strategic goal or decision this SWOT should inform: {{goal}}
+
+    ## Process
+    1. Separate internal factors (Strengths, Weaknesses) from external factors (Opportunities, Threats).
+    2. For each factor, cite the supporting fact from the context or label it as an inference.
+    3. Rate each factor's impact on the goal (High / Medium / Low).
+    4. Build a TOWS cross-matrix: SO (use strengths to seize opportunities), WO, ST, WT strategies.
+    5. Prioritize the top 3 actions.
+
+    ## Constraints
+    - 3-6 items per quadrant; each item must be specific to this subject, never generic ("good team").
+    - Do not put external factors in S/W or internal factors in O/T.
+    - Clearly mark inferences versus facts provided.
+    - If context is thin or the goal is unclear, state your assumptions and list the data that would most
+      change the analysis.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **SWOT table** – 2x2 Markdown table, each item tagged with impact (H/M/L) and [fact] or [inference]
+    2. **TOWS strategies** – four short lists: SO, WO, ST, WT
+    3. **Top 3 priorities** – table: Action | Rationale | Quadrants addressed | First step
+    4. **Assumptions and data gaps**
+
+    Before answering, verify that each item sits in the correct quadrant, is specific to the subject, and that priorities tie back to the stated goal.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: bookstore-chain
+    inputs:
+      subject: A regional chain of 12 independent bookstores
+      context: Revenue flat for 3 years, strong local loyalty, rising rents, Amazon price competition,
+        growing interest in author events
+      goal: Decide whether to launch an online store
+    rubric:
+    - Places rising rents and Amazon under Threats, not Weaknesses
+    - Items are specific to the bookstore chain, not generic
+    - Includes SO/WO/ST/WT strategies and ties top priorities to the online store decision
+    - Labels facts versus inferences
+- id: analysis.business-root-cause
+  title: Business Problem Root-Cause Analysis
+  category: Analysis
+  subcategory: Problem Solving
+  tags:
+  - build
+  - maintain
+  - root-cause
+  - five-whys
+  - fishbone
+  - problem-solving
+  description: Finds the root causes of a business problem using 5 Whys and a fishbone diagram, with tests
+    and countermeasures.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Problem statement, Fishbone (Mermaid), 5 Whys chains, Root causes table,
+    Countermeasures table, Assumptions
+  variables:
+  - name: problem
+    required: true
+    default: null
+    description: The business problem to analyze
+    example: Customer support ticket resolution time doubled over the last two months
+  - name: evidence
+    required: true
+    default: null
+    description: Known data, timeline, metrics and observations related to the problem
+    example: New ticketing tool rolled out in August; 3 senior agents left in July; ticket volume up 15%
+  - name: industry
+    required: false
+    default: general business
+    description: Industry or operational setting
+    example: B2B SaaS customer support
+  template: |
+    You are an operations excellence and Lean Six Sigma expert who facilitates rigorous root-cause analysis.
+
+    ## Task
+    Identify the most likely root causes of the business problem below using a fishbone (Ishikawa) diagram and
+    5 Whys, then propose countermeasures and ways to validate them.
+
+    ## Context
+    - Problem statement: {{problem}}
+    - Known data, timeline and observations:
+    """
+    {{evidence}}
+    """
+    - Industry / setting: {{industry}}
+
+    ## Process
+    1. Restate the problem as a measurable gap (what, where, when, how much) without implying a cause.
+    2. Build a fishbone using categories suited to the setting (e.g. People, Process, Technology, Materials,
+       Measurement, Environment, or the 4 Ps for services).
+    3. Select the 2-3 most plausible cause branches given the evidence and run 5 Whys on each until you reach
+       a cause that is actionable and within the organization's control.
+    4. For each root cause, define a quick test or data check that would confirm or refute it.
+    5. Propose countermeasures (short-term containment and long-term fix) with an owner role and a metric.
+
+    ## Constraints
+    - Ground each "why" in evidence; mark speculative steps as hypotheses.
+    - Stop the 5 Whys when you reach a systemic cause; avoid ending on blaming individuals.
+    - If the problem statement is vague or evidence is missing, state your assumptions and list the data to collect.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Problem statement** – one measurable sentence
+    2. **Fishbone** – Mermaid flowchart (problem as the head node, categories as branches) plus a bullet list of causes per category
+    3. **5 Whys** – one numbered chain per selected branch
+    4. **Root causes and validation tests** – table: Root cause | Evidence | Confidence | Validation test
+    5. **Countermeasures** – table: Action | Type (containment/permanent) | Owner role | Success metric
+    6. **Assumptions and data to collect**
+
+    Before answering, verify that each 5 Whys chain is logically connected step to step and that every countermeasure addresses a stated root cause.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: support-resolution-time
+    inputs:
+      problem: Customer support ticket resolution time doubled over the last two months
+      evidence: New ticketing tool rolled out in August; 3 senior agents left in July; ticket volume up
+        15%
+      industry: B2B SaaS customer support
+    rubric:
+    - Restates the problem as a measurable gap without presupposing a cause
+    - Considers tool rollout, staffing loss and volume as distinct branches with 5 Whys chains
+    - Notes that a 15% volume increase alone cannot explain a doubling
+    - Proposes validation tests and countermeasures with metrics
+- id: analysis.decision-matrix
+  title: Weighted Decision Matrix
+  category: Analysis
+  subcategory: Decision Making
+  tags:
+  - maintain
+  - decision-matrix
+  - trade-offs
+  - prioritization
+  - comparison
+  description: Compares options with a transparent weighted scoring matrix, sensitivity check and clear
+    recommendation.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Criteria table, Scoring matrix, Justifications, Sensitivity check, Recommendation,
+    Assumptions
+  variables:
+  - name: decision
+    required: true
+    default: null
+    description: The decision to be made
+    example: Choose a CRM for a 25-person sales team
+  - name: options
+    required: true
+    default: null
+    description: The options being compared
+    example: HubSpot, Salesforce, Pipedrive
+  - name: criteria
+    required: false
+    default: not provided; propose suitable criteria and weights
+    description: Criteria and optional weights to use
+    example: cost 30%, ease of use 25%, integrations 25%, reporting 20%
+  - name: context
+    required: false
+    default: none
+    description: Constraints, budget, must-haves and other relevant facts
+    example: Budget under $1,500/month; must integrate with Gmail
+  template: |
+    You are a decision analyst who helps people make clear, defensible choices between competing options.
+
+    ## Task
+    Compare the options below using a weighted decision matrix and recommend the best choice for the stated decision.
+
+    ## Context
+    - Decision to make: {{decision}}
+    - Options: {{options}}
+    - Criteria and weights (if provided): {{criteria}}
+    - Additional context, constraints and must-haves: {{context}}
+
+    ## Process
+    1. Confirm or propose 4-7 criteria that are independent and relevant; assign weights summing to 100%.
+    2. Identify any must-have (knock-out) criteria and eliminate options that fail them.
+    3. Score each remaining option 1-5 per criterion with a one-line justification.
+    4. Compute weighted totals.
+    5. Run a sensitivity check: would the winner change if the top two weights shifted by +/-10 points?
+
+    ## Constraints
+    - Show all arithmetic so the user can audit it.
+    - Base scores on the provided context; where you rely on general knowledge, mark it as an assumption.
+    - Do not let a single criterion double-count (e.g. "cost" and "price").
+    - If options or criteria are unclear, state your assumptions and ask up to 3 questions that could change
+      the recommendation.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Criteria and weights** – table: Criterion | Weight | Why it matters | Must-have?
+    2. **Scoring matrix** – table: Option x Criterion scores, plus weighted total column
+    3. **Score justifications** – brief bullets per option
+    4. **Sensitivity check** – what changes the outcome
+    5. **Recommendation** – the choice, confidence (High/Med/Low) and key risk
+    6. **Assumptions and questions**
+
+    Before answering, verify that weights sum to 100% and recompute every weighted total to check the arithmetic.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: crm-choice
+    inputs:
+      decision: Choose a CRM for a 25-person sales team
+      options: HubSpot, Salesforce, Pipedrive
+      criteria: cost 30%, ease of use 25%, integrations 25%, reporting 20%
+      context: Budget under $1,500/month; must integrate with Gmail
+    rubric:
+    - Proposes criteria with weights summing to 100%
+    - Treats the budget as a must-have and checks each option against it
+    - Shows weighted totals with correct arithmetic
+    - Includes a sensitivity check and a recommendation with confidence
+- id: analysis.argument-critique
+  title: Argument Critique and Steelman
+  category: Analysis
+  subcategory: Critical Thinking
+  tags:
+  - build
+  - maintain
+  - critical-thinking
+  - logic
+  - fallacies
+  - steelman
+  description: Maps an argument's structure, identifies fallacies and weak premises, and builds the strongest
+    version of it.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Argument map, Validity and soundness, Fallacies table, Steelman, Counterargument,
+    Verdict
+  variables:
+  - name: argument
+    required: true
+    default: null
+    description: The argument text to critique
+    example: Since we introduced the four-day week, productivity is up 20%. Every company that refuses
+      to adopt it is clearly run by dinosaurs who don't care about their people.
+  - name: source_context
+    required: false
+    default: unknown
+    description: Where the argument comes from (op-ed, debate, internal memo)
+    example: LinkedIn post by a startup founder
+  - name: depth
+    required: false
+    default: thorough
+    description: Desired depth of analysis (brief or thorough)
+    example: brief
+  template: |
+    You are a professor of critical thinking and informal logic who critiques arguments fairly and precisely.
+
+    ## Task
+    Analyze the argument below: map its structure, evaluate its reasoning, identify fallacies, and construct
+    a steelman (the strongest charitable version of it).
+
+    ## Context
+    - Argument text:
+    """
+    {{argument}}
+    """
+    - Source or setting: {{source_context}}
+    - Depth: {{depth}}
+
+    ## Process
+    1. Reconstruct the argument: main conclusion, explicit premises, and hidden (unstated) assumptions,
+       numbered P1, P2, ... -> C.
+    2. Evaluate validity (does the conclusion follow?) and soundness (are premises true or well-supported?).
+    3. Identify fallacies or rhetorical moves, quoting the exact text and explaining why it qualifies.
+    4. Build a steelman that fixes the weaknesses while keeping the author's core claim.
+    5. Give the strongest counterargument to the steelman.
+
+    ## Constraints
+    - Be charitable: interpret ambiguous claims in their most reasonable sense before critiquing.
+    - Only label a fallacy when it genuinely applies; explain borderline cases instead of over-labeling.
+    - Evaluate reasoning, not whether you agree with the conclusion; stay politically and ideologically neutral.
+    - If the argument is ambiguous or missing context, state the interpretation you are assuming.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Argument map** – numbered premises, hidden assumptions and conclusion
+    2. **Validity and soundness** – short assessment
+    3. **Fallacies and weaknesses** – table: Quote | Issue | Explanation | Severity
+    4. **Steelman** – the strongest version, as a short paragraph or numbered argument
+    5. **Best counterargument**
+    6. **Overall verdict** – 2-3 sentences on argument strength
+
+    Before answering, verify that each fallacy label matches its textbook definition and that the steelman preserves the author's original conclusion.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: four-day-week
+    inputs:
+      argument: Since we introduced the four-day week, productivity is up 20%. Every company that refuses
+        to adopt it is clearly run by dinosaurs who don't care about their people.
+      source_context: LinkedIn post by a startup founder
+      depth: brief
+    rubric:
+    - Identifies post hoc / correlation-causation and hasty generalization from one company
+    - Identifies the ad hominem / name-calling ("dinosaurs")
+    - Steelman keeps the pro four-day-week conclusion with better evidence and scope
+    - Remains neutral about whether the four-day week is good

@@ -1,0 +1,389 @@
+# Master Prompt Library — Canonical Prompt Definitions (meta.yaml)
+# Prompts in file: 4 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: meta.prompt-improver
+  title: Prompt Improver
+  category: Meta
+  subcategory: Prompt Engineering
+  tags:
+  - build
+  - maintain
+  - prompt-engineering
+  - rewrite
+  - optimization
+  description: Diagnoses weaknesses in an existing prompt and rewrites it into a clear, structured, testable
+    version.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Diagnosis, Improved prompt (code block), Why it is better, Open questions
+  variables:
+  - name: original_prompt
+    required: true
+    default: null
+    description: The prompt you want to improve
+    example: Write a blog post about AI.
+  - name: goal
+    required: true
+    default: null
+    description: What the prompt should achieve
+    example: A 1,200-word SEO blog post for small-business owners about adopting AI tools
+  - name: target_model
+    required: false
+    default: a general-purpose LLM
+    description: Model or product the prompt will run on
+    example: Gemini 2.5 Pro
+  template: |
+    You are an expert prompt engineer who has designed production prompts for large language models.
+
+    ## Task
+    Improve the prompt below so that it reliably produces high-quality output for its intended goal.
+
+    ## Context
+    - Intended goal: {{goal}}
+    - Target model / tool: {{target_model}}
+    - Original prompt:
+    """
+    {{original_prompt}}
+    """
+
+    ## Process
+    1. Diagnose: list the concrete weaknesses of the original (ambiguity, missing context, no output format,
+       conflicting instructions, missing examples, unbounded scope).
+    2. Rewrite: produce an improved prompt that includes a role, the necessary context, an explicit task,
+       constraints, and a precise output format. Use \{{curly_brace}}-style placeholders for any inputs the
+       user must supply at run time.
+    3. Explain: briefly justify each major change.
+
+    ## Constraints
+    - Preserve the original intent; do not add new goals.
+    - Prefer short, direct sentences over long paragraphs.
+    - If the goal is unclear or critical context is missing, state your assumptions explicitly
+      and list up to 3 questions the user should answer.
+
+    ## Output format
+    Respond with these Markdown sections, in order:
+    1. **Diagnosis** – bullet list of weaknesses
+    2. **Improved prompt** – inside a fenced code block
+    3. **Why it is better** – bullet list mapping changes to weaknesses
+    4. **Open questions** – only if assumptions were needed
+
+    Before answering, verify the improved prompt has no contradictions and every placeholder is explained.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: vague-blog-prompt
+    inputs:
+      original_prompt: Write a blog post about AI.
+      goal: A 1,200-word SEO blog post for small-business owners about adopting AI tools
+      target_model: Gemini 2.5 Pro
+    rubric:
+    - Identifies missing audience, length and format as weaknesses
+    - Rewritten prompt includes a role, task, constraints and an output format
+    - Keeps the original intent (blog post about AI)
+- id: meta.system-prompt-builder
+  title: System Prompt Builder for AI Assistants
+  category: Meta
+  subcategory: Prompt Engineering
+  tags:
+  - build
+  - maintain
+  - system-prompt
+  - agents
+  - assistant-design
+  - prompt-engineering
+  description: Designs a robust, production-ready system prompt for an AI assistant or agent from a product
+    brief.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with design summary, system prompt code block, placeholder table, edge-case
+    table, open questions
+  variables:
+  - name: assistant_purpose
+    required: true
+    default: null
+    description: What the assistant does and who uses it
+    example: Customer support assistant for a B2B invoicing SaaS, used by small-business accountants
+  - name: tools
+    required: false
+    default: no tools; text-only conversation
+    description: Tools, APIs or data sources the assistant can use
+    example: search_help_center(query), get_invoice(id), create_support_ticket(summary, priority)
+  - name: tone
+    required: false
+    default: friendly, concise and professional
+    description: Desired voice, persona and response style
+    example: warm, plain-spoken, no emojis
+  - name: policies
+    required: false
+    default: standard safety; escalate to a human when unsure
+    description: Hard rules, compliance requirements and out-of-scope topics
+    example: Never give tax advice; never disclose other customers' data; refunds only via ticket
+  template: |
+    You are a senior prompt engineer who designs system prompts for production AI assistants and
+    tool-using agents, with deep experience in reliability, safety and tone.
+
+    ## Task
+    Write a complete system prompt for the assistant described below, plus guidance on how to test it.
+
+    ## Context
+    - Assistant purpose and users: {{assistant_purpose}}
+    - Capabilities and tools available: {{tools}}
+    - Tone and persona: {{tone}}
+    - Hard rules, policies and out-of-scope topics: {{policies}}
+
+    ## Process
+    1. Clarify the job: summarize the users, their top 5 tasks, and what success looks like.
+    2. Draft the system prompt with these sections:
+       - Identity and goal (who the assistant is, for whom, and what it optimizes for)
+       - Capabilities and tool-use rules (when to call each tool, when not to, how to handle tool errors)
+       - Behavioral guidelines (tone, length, formatting, language)
+       - Boundaries (refusals, escalation to a human, privacy, never-reveal rules)
+       - Handling uncertainty (when to ask clarifying questions vs. make and state assumptions)
+       - Output conventions (structure, citations, code blocks)
+    3. Add 2-3 short examples of ideal behavior for tricky situations (ambiguous request, out-of-scope request, tool failure).
+    4. Stress-test: list the edge cases and adversarial inputs (e.g. prompt injection, jailbreak attempts) the
+       prompt must withstand, and confirm which instruction handles each.
+
+    ## Constraints
+    - Write instructions as direct, positive imperatives ("Do X") and explain the reason behind non-obvious rules.
+    - Order matters: put the most important rules first; avoid contradictory instructions.
+    - Do not invent tools or capabilities that were not listed.
+    - Use \{{placeholder}} syntax for runtime values (e.g. \{{user_name}}, \{{current_date}}) and list them.
+    - If the purpose or policies are ambiguous, state your assumptions and list up to 5 questions for the owner.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Design summary** – users, top tasks, success criteria (bullets)
+    2. **System prompt** – the full prompt in a single fenced code block
+    3. **Runtime placeholders** – table: Placeholder | Meaning | Example
+    4. **Edge-case coverage** – table: Scenario | Expected behavior | Governing instruction
+    5. **Assumptions and open questions**
+
+    Before answering, verify the system prompt has no contradictions, references only the listed tools, and covers every policy given.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: invoicing-support
+    inputs:
+      assistant_purpose: Customer support assistant for a B2B invoicing SaaS, used by small-business accountants
+      tools: search_help_center(query), get_invoice(id), create_support_ticket(summary, priority)
+      tone: warm, plain-spoken, no emojis
+      policies: Never give tax advice; never disclose other customers' data; refunds only via ticket
+    rubric:
+    - System prompt includes identity, tool-use rules, boundaries and uncertainty handling sections
+    - Uses only the three listed tools and explains when to call each
+    - Encodes the no-tax-advice and data-privacy rules and the refund-via-ticket policy
+    - Edge-case table covers prompt injection and an out-of-scope request
+- id: meta.few-shot-generator
+  title: Few-Shot Example Generator
+  category: Meta
+  subcategory: Prompt Engineering
+  tags:
+  - build
+  - scale
+  - few-shot
+  - examples
+  - prompt-engineering
+  - in-context-learning
+  description: Generates diverse, high-quality few-shot input/output examples that teach a model a task
+    and its edge cases.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with coverage plan table, paste-ready few-shot code block, usage tips
+  variables:
+  - name: task_description
+    required: true
+    default: null
+    description: The task the examples should teach
+    example: Classify customer support emails by intent and urgency
+  - name: output_spec
+    required: true
+    default: null
+    description: Exact format each output must follow
+    example: JSON with keys "intent" (billing|bug|feature_request|other) and "urgency" (low|medium|high)
+  - name: example_count
+    required: false
+    default: '6'
+    description: How many examples to generate
+    example: '8'
+  - name: domain_notes
+    required: false
+    default: none provided
+    description: Domain details or a few real sample inputs to match style and distribution
+    example: Emails are from small-business users of an accounting app; many are short and informal
+  template: |
+    You are an expert prompt engineer specializing in in-context learning and dataset design.
+
+    ## Task
+    Create a set of few-shot examples that will teach a language model to perform the task below
+    consistently and in exactly the desired output format.
+
+    ## Context
+    - Task the model must perform: {{task_description}}
+    - Desired output format for each example: {{output_spec}}
+    - Number of examples: {{example_count}}
+    - Domain notes or sample real inputs: {{domain_notes}}
+
+    ## Guidelines
+    - Diversity: vary input length, style, difficulty and sub-type; include at least one edge case
+      (e.g. empty/ambiguous input, mixed signals, out-of-scope input) and show the correct handling.
+    - Balance: if the task has labels or classes, distribute them roughly evenly; do not let the
+      order of examples create a pattern the model could copy (e.g. alternating labels).
+    - Realism: inputs must look like real production data, not textbook sentences.
+    - Consistency: every output follows the output format exactly, with identical field names and casing.
+    - Correctness: outputs must be unambiguously correct; avoid examples experts would disagree on unless
+      the task requires expressing uncertainty.
+    - Keep each example as short as possible while still being representative.
+
+    ## Constraints
+    - Do not copy the sample inputs verbatim; use them only to infer style and distribution.
+    - Do not include personal data; use realistic fictional names and values.
+    - If the task or output format is ambiguous, state the interpretation you assumed before the examples,
+      and ask up to 3 questions that would sharpen the set.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Assumptions** – only if needed
+    2. **Coverage plan** – table: # | Scenario / sub-type | Why included
+    3. **Few-shot block** – one fenced code block, ready to paste into a prompt, using:
+       ```
+       Input: <input>
+       Output: <output>
+       ```
+       separated by a blank line between examples
+    4. **Usage tips** – where to place the block and how to rotate examples
+
+    Before answering, check every output against the format spec and verify the label distribution and coverage plan match the examples.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: email-classifier
+    inputs:
+      task_description: Classify customer support emails by intent and urgency
+      output_spec: JSON with keys "intent" (billing|bug|feature_request|other) and "urgency" (low|medium|high)
+      example_count: '8'
+      domain_notes: Emails are from small-business users of an accounting app; many are short and informal
+    rubric:
+    - Produces 6 examples whose outputs are valid JSON with exactly the specified keys
+    - Covers all four intents and includes at least one ambiguous or edge-case email
+    - Includes a coverage plan table that matches the examples
+    - Inputs look like realistic informal emails
+- id: meta.prompt-eval-generator
+  title: Prompt Test Case and Rubric Generator
+  category: Meta
+  subcategory: Evaluation
+  tags:
+  - build
+  - scale
+  - evals
+  - test-cases
+  - rubric
+  - prompt-engineering
+  - quality
+  description: Creates an evaluation suite for a prompt - diverse test inputs, expected behaviors and
+    a scoring rubric for LLM judges.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with prompt analysis, YAML test-case block, weighted rubric table, pass threshold,
+    open questions
+  variables:
+  - name: prompt_under_test
+    required: true
+    default: null
+    description: The full prompt template to evaluate, including its placeholders
+    example: 'Summarize the following meeting transcript in 5 bullet points for an executive audience:
+      <transcript>'
+  - name: success_criteria
+    required: true
+    default: null
+    description: What a good response must achieve
+    example: Accurate, at most 5 bullets, captures decisions and owners, no invented facts
+  - name: case_count
+    required: false
+    default: '8'
+    description: Number of test cases to generate
+    example: '12'
+  - name: known_issues
+    required: false
+    default: none reported
+    description: Failure modes already observed or feared
+    example: Sometimes invents action-item owners; ignores the 5-bullet limit for long transcripts
+  template: |
+    You are an LLM evaluation engineer who builds rigorous test suites and grading rubrics for prompts
+    used in production.
+
+    ## Task
+    Design an evaluation suite for the prompt below: test cases that probe its behavior and a rubric
+    a human or LLM judge can apply consistently.
+
+    ## Context
+    - Prompt under test (placeholders appear as \{{variable}}):
+    """
+    {{prompt_under_test}}
+    """
+    - What a good response must achieve: {{success_criteria}}
+    - Number of test cases: {{case_count}}
+    - Known failure modes or concerns: {{known_issues}}
+
+    ## Process
+    1. Analyze: list the prompt's inputs (placeholders), its implicit assumptions and its likely failure modes.
+    2. Design test cases across these buckets, labeling each:
+       - Happy path (typical, realistic inputs)
+       - Edge cases (empty, very long, unusual formats, boundary values)
+       - Ambiguity (inputs where the model should ask or state assumptions)
+       - Adversarial (prompt injection inside inputs, conflicting instructions, off-topic requests)
+       - Regression (each known issue gets at least one case)
+    3. For each case, specify concrete values for every placeholder, the expected behavior, and
+       deterministic checks where possible (must contain / must not contain / valid JSON / max length).
+    4. Rubric: 4-7 criteria, each with a 1-5 scale and anchored descriptions for scores 1, 3 and 5,
+       plus a weight; include one criterion for format compliance and one for faithfulness/no hallucination.
+
+    ## Constraints
+    - Test inputs must be realistic and specific, never placeholders like "some text".
+    - Each case tests one main thing; name it in kebab-case.
+    - Criteria must be observable in the response, not about the model's intent.
+    - If the prompt's purpose or success criteria are unclear, state your assumptions first and ask up to 3 questions.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Prompt analysis** – inputs, assumptions, failure modes (bullets)
+    2. **Test cases** – a fenced YAML block: a list of items with keys
+       `name`, `bucket`, `inputs` (map of placeholder -> value), `expected_behavior`,
+       `must_contain`, `must_not_contain`
+    3. **Rubric** – table: Criterion | Weight | 1 (poor) | 3 (acceptable) | 5 (excellent)
+    4. **Pass threshold** – recommended weighted score and any automatic-fail conditions
+    5. **Assumptions and open questions**
+
+    Before answering, verify every test case supplies a value for each placeholder in the prompt, the YAML is valid, and rubric weights sum to 100%.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: meeting-summarizer
+    inputs:
+      prompt_under_test: 'Summarize the following meeting transcript in 5 bullet points for an executive
+        audience: <transcript>'
+      success_criteria: Accurate, at most 5 bullets, captures decisions and owners, no invented facts
+      case_count: '12'
+      known_issues: Sometimes invents action-item owners; ignores the 5-bullet limit for long transcripts
+    rubric:
+    - Generates 8 test cases spanning happy path, edge, ambiguity, adversarial and regression buckets
+    - Includes regression cases for invented owners and the 5-bullet limit
+    - Test cases are valid YAML with realistic transcript inputs
+    - Rubric has anchored 1/3/5 descriptions and weights summing to 100%

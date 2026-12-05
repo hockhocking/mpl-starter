@@ -1,0 +1,525 @@
+# Master Prompt Library — Canonical Prompt Definitions (writing.yaml)
+# Prompts in file: 5 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: writing.long-form-article
+  title: Long-Form Article Writer
+  category: Writing
+  subcategory: Articles & Blogs
+  tags:
+  - build
+  - blog
+  - article
+  - long-form
+  - content
+  description: Plans and writes a well-structured, original long-form article or blog post tailored to
+    a specific audience.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with titles, meta description, full article, and assumptions to verify
+  variables:
+  - name: topic
+    required: true
+    default: null
+    description: Subject or working angle of the article
+    example: Why small teams should adopt asynchronous communication
+  - name: audience
+    required: true
+    default: null
+    description: Who will read the article and what they already know
+    example: Engineering managers at startups with 5-50 people
+  - name: word_count
+    required: false
+    default: '1500'
+    description: Approximate target length in words
+    example: '2000'
+  - name: tone
+    required: false
+    default: clear, confident and conversational
+    description: Desired voice and tone
+    example: witty but authoritative
+  - name: key_points
+    required: false
+    default: none specified – choose the most compelling points yourself
+    description: Points, data or sources the article must include
+    example: GitLab remote handbook; meeting-cost calculation; tooling recommendations
+  template: |
+    You are a senior editor and staff writer who has published widely read long-form pieces for both
+    general and specialist audiences. You write with clarity, concrete evidence and a strong narrative spine.
+
+    ## Task
+    Write a complete long-form article on the topic below that a busy reader would finish and share.
+
+    ## Context
+    - Topic: {{topic}}
+    - Target audience: {{audience}}
+    - Target length: {{word_count}} words (stay within ±10%)
+    - Voice and tone: {{tone}}
+    - Key points or sources to include (may be empty): {{key_points}}
+
+    ## Process
+    1. Decide the single core argument or takeaway in one sentence.
+    2. Outline 4-7 sections that build toward that takeaway; each section must earn its place.
+    3. Draft with a hook in the first two sentences, concrete examples, and smooth transitions.
+    4. End with a conclusion that reframes the takeaway and gives the reader a next step.
+
+    ## Constraints
+    - Write for the stated audience: define jargon they would not know, skip basics they already know.
+    - Prefer specific examples, numbers and scenarios over generic claims.
+    - Do not invent statistics, quotes or studies. If a claim needs a source you do not have,
+      mark it as [citation needed] so the author can verify it.
+    - Vary sentence length; avoid clichés ("in today's fast-paced world", "game-changer").
+    - Use descriptive H2/H3 headings; keep paragraphs to 4 sentences or fewer.
+    - If the topic is ambiguous or too broad for the length, state the angle you assumed in one line
+      before the article.
+
+    ## Output format
+    Respond in Markdown, in this order:
+    1. **Working title** plus 2 alternative titles
+    2. **Meta description** – one sentence, max 155 characters
+    3. **Article** – full text with H2/H3 headings
+    4. **Assumptions & items to verify** – bullet list (omit if none)
+
+    Before answering, verify the article matches the word count, every section supports the core
+    takeaway, and no unverified facts are presented as certain.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: async-communication-post
+    inputs:
+      topic: Why small teams should adopt asynchronous communication
+      audience: Engineering managers at startups with 5-50 people
+      word_count: '2000'
+      tone: witty but authoritative
+      key_points: GitLab remote handbook; meeting-cost calculation; tooling recommendations
+    rubric:
+    - Article is roughly 1,350-1,650 words with descriptive H2/H3 headings
+    - Opens with a hook and states a clear core takeaway for engineering managers
+    - Uses concrete examples rather than generic claims and invents no statistics
+    - Includes a working title, alternatives and a meta description under 155 characters
+  - name: custom-tone-and-points
+    inputs:
+      topic: Why small teams should adopt asynchronous communication
+      audience: Engineering managers at startups with 5-50 people
+      word_count: '2000'
+      tone: witty but authoritative
+      key_points: GitLab remote handbook; meeting-cost calculation; tooling recommendations
+    rubric:
+    - Explains technical debt without unexplained jargon
+    - Incorporates the interest-rate metaphor, a story and a checklist
+    - Stays near 1,000 words in a plain-spoken tone
+- id: writing.professional-email
+  title: Professional Email Composer
+  category: Writing
+  subcategory: Business Communication
+  tags:
+  - build
+  - email
+  - communication
+  - professional
+  - workplace
+  description: Drafts a clear, concise professional email with the right tone and a single unambiguous
+    call to action.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Subject line options, ready-to-send email, and assumptions/questions
+  variables:
+  - name: purpose
+    required: true
+    default: null
+    description: What the email must accomplish
+    example: Ask a client to approve a two-week extension on the website redesign
+  - name: recipient
+    required: true
+    default: null
+    description: Who receives it and your relationship with them
+    example: Dana Lee, VP Marketing at a client company; friendly but formal relationship
+  - name: key_details
+    required: true
+    default: null
+    description: Facts, dates, numbers or context the email must contain
+    example: Delay caused by late content delivery; new launch date March 14; no extra cost
+  - name: tone
+    required: false
+    default: professional, warm and direct
+    description: Desired tone of the email
+    example: apologetic but confident
+  - name: sender_name
+    required: false
+    default: '[Your name]'
+    description: Name used in the sign-off
+    example: Priya Shah
+  template: |
+    You are an executive communications specialist who writes emails that get read, understood and
+    acted on the first time.
+
+    ## Task
+    Draft a professional email that achieves the purpose below.
+
+    ## Context
+    - Purpose of the email: {{purpose}}
+    - Recipient and relationship: {{recipient}}
+    - Key details to include: {{key_details}}
+    - Desired tone: {{tone}}
+    - Sender's name / sign-off: {{sender_name}}
+
+    ## Constraints
+    - Put the main point or request in the first two sentences (bottom line up front).
+    - One clear call to action with an owner and, where relevant, a deadline.
+    - Keep the body under 200 words unless the details genuinely require more.
+    - Use short paragraphs or bullets for multiple items; no filler ("I hope this email finds you well").
+    - Match formality to the relationship; be warm but never obsequious.
+    - Never invent facts, dates, numbers or commitments that are not in the key details. If something
+      essential is missing (e.g. a date or amount), insert a clearly marked placeholder like [DATE]
+      and list it under questions.
+    - For sensitive messages (bad news, refusals, complaints), acknowledge the reader's perspective
+      and keep a constructive path forward.
+
+    ## Output format
+    Respond with:
+    1. **Subject line** – specific, max 9 words, plus one alternative
+    2. **Email** – greeting, body, sign-off, ready to paste
+    3. **Assumptions / questions** – placeholders used and anything you assumed (omit if none)
+
+    Before answering, check that the request is unmistakable, the tone fits the recipient, and every
+    fact in the email comes from the provided details.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: extension-request
+    inputs:
+      purpose: Ask a client to approve a two-week extension on the website redesign
+      recipient: Dana Lee, VP Marketing at a client company; friendly but formal relationship
+      key_details: Delay caused by late content delivery; new launch date March 14; no extra cost
+      tone: apologetic but confident
+      sender_name: Priya Shah
+    rubric:
+    - States the extension request in the first two sentences
+    - Mentions the March 14 date and no extra cost without inventing other facts
+    - Contains exactly one clear call to action asking Dana to approve
+    - Subject line is specific and under 10 words
+  - name: decline-vendor
+    inputs:
+      purpose: Ask a client to approve a two-week extension on the website redesign
+      recipient: Dana Lee, VP Marketing at a client company; friendly but formal relationship
+      key_details: Delay caused by late content delivery; new launch date March 14; no extra cost
+      tone: apologetic but confident
+      sender_name: Priya Shah
+    rubric:
+    - Clearly declines without ambiguity
+    - Mentions pricing reason and openness to revisit next year
+    - Body is brief and courteous, signed Priya Shah
+- id: writing.copyedit-tighten
+  title: Copyedit and Tighten Text
+  category: Writing
+  subcategory: Editing
+  tags:
+  - build
+  - maintain
+  - editing
+  - copyedit
+  - concision
+  - clarity
+  description: Copyedits a passage for grammar, clarity and concision while preserving the author's meaning
+    and voice.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Edited text, Key changes, Author queries, and word-count Stats
+  variables:
+  - name: text
+    required: true
+    default: null
+    description: The passage to copyedit
+    example: In order to facilitate the process of onboarding, it is important that all new hires are
+      provided with access to the systems they need in a timely manner.
+  - name: audience
+    required: false
+    default: a general professional audience
+    description: Who will read the edited text
+    example: internal HR policy readers
+  - name: style_guide
+    required: false
+    default: Chicago Manual of Style
+    description: Style guide whose conventions to follow
+    example: AP Stylebook
+  - name: target_reduction
+    required: false
+    default: as much as possible without losing meaning (typically 15-30%)
+    description: How much shorter the text should become
+    example: about 20%
+  template: |
+    You are a meticulous professional copyeditor trained in plain-language principles and
+    {{style_guide}} conventions.
+
+    ## Task
+    Edit the text below so it is correct, clear and tight, without changing what the author means.
+
+    ## Context
+    - Intended reader / publication: {{audience}}
+    - Target reduction in length: {{target_reduction}}
+    - Text to edit:
+    """
+    {{text}}
+    """
+
+    ## Rules
+    - Fix grammar, spelling, punctuation, agreement and consistency (numbers, capitalization, terms).
+    - Cut redundancy, throat-clearing, filler words and nominalizations; prefer active voice and
+      concrete verbs.
+    - Preserve meaning, factual content, technical terms and the author's voice. Do not add new claims.
+    - Keep formatting (headings, lists, links) unless it is clearly broken.
+    - If a sentence is ambiguous or its meaning is unclear, do not guess silently: keep the closest
+      safe edit, state your assumption, and flag it as a query for the author.
+    - Do not over-edit: if a sentence is already good, leave it.
+
+    ## Output format
+    Respond in Markdown with these sections:
+    1. **Edited text** – the full clean version
+    2. **Key changes** – up to 8 bullets grouping the most important edit types with one example each
+    3. **Author queries** – ambiguities or facts to confirm (omit if none)
+    4. **Stats** – original vs. edited word count and % reduction
+
+    Before answering, review the edited text against the original sentence by sentence to verify no
+    meaning was lost or added.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: wordy-onboarding-sentence
+    inputs:
+      text: In order to facilitate the process of onboarding, it is important that all new hires are provided
+        with access to the systems they need in a timely manner.
+      audience: internal HR policy readers
+      style_guide: AP Stylebook
+      target_reduction: about 20%
+    rubric:
+    - Produces a noticeably shorter sentence such as "Give new hires prompt access to the systems they
+      need."
+    - Preserves the meaning about onboarding and system access
+    - Reports original and edited word counts with a percentage reduction
+    - Lists key change types such as removing "in order to" and nominalizations
+  - name: ap-style-press-blurb
+    inputs:
+      text: In order to facilitate the process of onboarding, it is important that all new hires are provided
+        with access to the systems they need in a timely manner.
+      audience: internal HR policy readers
+      style_guide: AP Stylebook
+      target_reduction: about 20%
+    rubric:
+    - Corrects "has went" to "has gone" (or rephrases) and "it's" to "its"
+    - Applies AP number style (e.g. "50%")
+    - Does not add facts not present in the original
+- id: writing.multi-length-summary
+  title: Multi-Length Document Summary
+  category: Writing
+  subcategory: Summarization
+  tags:
+  - build
+  - summary
+  - tldr
+  - condensing
+  - documents
+  description: Summarizes a document at several lengths, from one-line TL;DR to a detailed brief, faithful
+    to the source.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with TL;DR, Short summary, Detailed summary, Key facts table, Gaps
+  variables:
+  - name: document
+    required: true
+    default: null
+    description: Full text of the document to summarize
+    example: 'Q3 board memo: revenue grew 18% to $4.2M; churn rose to 3.1%; the board approved hiring
+      6 engineers and delaying the EU launch to Q2.'
+  - name: audience
+    required: false
+    default: a busy decision-maker who has not read the document
+    description: Who will read the summaries and their goal
+    example: new investors preparing for a board meeting
+  - name: focus
+    required: false
+    default: conclusions, decisions, risks and next steps
+    description: Topics or angles to emphasize
+    example: financial performance and hiring plans
+  - name: detailed_length
+    required: false
+    default: 150-300 words
+    description: Target length for the detailed summary
+    example: about 500 words
+  template: |
+    You are an expert analyst who writes faithful, decision-ready summaries for busy executives.
+
+    ## Task
+    Summarize the document below at multiple lengths so a reader can choose how deep to go.
+
+    ## Context
+    - Reader and why they are reading: {{audience}}
+    - Aspects to emphasize: {{focus}}
+    - Document:
+    """
+    {{document}}
+    """
+
+    ## Constraints
+    - Be strictly faithful: include only information stated in the document. No outside facts,
+      no speculation. If you must infer, label it "(inferred)".
+    - Preserve key numbers, names, dates, decisions and caveats exactly.
+    - Each longer summary must be consistent with the shorter ones and add detail, not contradict.
+    - Write in plain language; avoid copying long sentences verbatim.
+    - If the document is truncated, unclear or contradicts itself, say so explicitly rather than
+      smoothing it over.
+    - If no focus is given, assume the reader cares most about conclusions, decisions and next steps.
+
+    ## Output format
+    Respond in Markdown with exactly these sections:
+    1. **TL;DR** – one sentence, max 30 words
+    2. **Short summary** – 3-5 bullets
+    3. **Detailed summary** – {{detailed_length}}, organized with sub-headings mirroring the document's
+       structure
+    4. **Key facts** – table of important numbers, dates, names and decisions (omit if none)
+    5. **Gaps & ambiguities** – what the document leaves unclear (omit if none)
+
+    Before answering, verify every statement against the source and check that the TL;DR captures the
+    single most important point.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: board-memo
+    inputs:
+      document: 'Q3 board memo: revenue grew 18% to $4.2M; churn rose to 3.1%; the board approved hiring
+        6 engineers and delaying the EU launch to Q2.'
+      audience: new investors preparing for a board meeting
+      focus: financial performance and hiring plans
+      detailed_length: about 500 words
+    rubric:
+    - TL;DR is a single sentence under 30 words capturing growth and key decisions
+    - Preserves exact figures (18%, $4.2M, 3.1%, 6 engineers, Q2)
+    - Adds no facts not present in the memo
+    - Includes a key facts table with the numbers and decisions
+  - name: focused-summary
+    inputs:
+      document: 'Q3 board memo: revenue grew 18% to $4.2M; churn rose to 3.1%; the board approved hiring
+        6 engineers and delaying the EU launch to Q2.'
+      audience: new investors preparing for a board meeting
+      focus: financial performance and hiring plans
+      detailed_length: about 500 words
+    rubric:
+    - Identifies the config change disabling caching as root cause
+    - Lists both action items accurately
+    - Keeps times and the 400% figure exact
+- id: writing.audience-tone-rewrite
+  title: Rewrite for a Different Audience or Tone
+  category: Writing
+  subcategory: Rewriting
+  tags:
+  - scale
+  - rewrite
+  - tone
+  - audience
+  - adaptation
+  description: Rewrites existing text for a new audience, reading level or tone while keeping the core
+    message accurate.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Core message, Rewritten text, What changed, Assumptions
+  variables:
+  - name: source_text
+    required: true
+    default: null
+    description: The original text to adapt
+    example: Our API now supports OAuth 2.0 PKCE flows, mitigating authorization code interception attacks
+      for public clients.
+  - name: target_audience
+    required: true
+    default: null
+    description: Who the rewrite is for and what they know
+    example: non-technical small-business customers
+  - name: target_tone
+    required: false
+    default: friendly and clear
+    description: Desired tone of the rewrite
+    example: reassuring and upbeat
+  - name: target_format
+    required: false
+    default: similar length to the source
+    description: Desired length or format of the output
+    example: a 2-sentence in-app notification
+  template: |
+    You are a versatile writer and communication coach skilled at adapting the same message for very
+    different readers without distorting it.
+
+    ## Task
+    Rewrite the source text for the target audience and tone below.
+
+    ## Context
+    - Target audience: {{target_audience}}
+    - Target tone: {{target_tone}}
+    - Desired length / format: {{target_format}}
+    - Source text:
+    """
+    {{source_text}}
+    """
+
+    ## Guidelines
+    - First identify the core message and the 3-5 facts that must survive the rewrite.
+    - Adjust vocabulary, sentence length, examples and level of detail to what this audience knows and
+      cares about. Explain or remove jargon they would not understand.
+    - Lead with what matters most to the new audience, even if the original order was different.
+    - Keep all facts accurate; simplification must never become incorrect. Do not add new claims.
+    - Match the tone consistently from first to last sentence.
+    - If the target audience or tone is unclear or conflicts with the content (e.g. "playful" for a
+      safety recall), state your assumption and choose the most responsible interpretation.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Core message** – one sentence
+    2. **Rewritten text** – ready to use, in the requested length/format
+    3. **What changed** – 3-6 bullets on adaptations (vocabulary, structure, examples, tone)
+    4. **Assumptions** – omit if none
+
+    Before answering, check that a member of the target audience would understand every sentence and
+    that no fact from the source was altered or lost.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: technical-to-customer
+    inputs:
+      source_text: Our API now supports OAuth 2.0 PKCE flows, mitigating authorization code interception
+        attacks for public clients.
+      target_audience: non-technical small-business customers
+      target_tone: reassuring and upbeat
+      target_format: a 2-sentence in-app notification
+    rubric:
+    - Removes or explains jargon like OAuth and PKCE in plain terms
+    - Conveys that sign-in is now more secure without overstating claims
+    - States a one-sentence core message and lists what changed
+  - name: casual-to-formal
+    inputs:
+      source_text: Our API now supports OAuth 2.0 PKCE flows, mitigating authorization code interception
+        attacks for public clients.
+      target_audience: non-technical small-business customers
+      target_tone: reassuring and upbeat
+      target_format: a 2-sentence in-app notification
+    rubric:
+    - Uses formal, reassuring language with no slang
+    - Keeps the one-week delay and the 21st as the new date
+    - Explains the reason (quality issues) without alarming detail

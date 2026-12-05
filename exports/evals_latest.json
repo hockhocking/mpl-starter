@@ -1,0 +1,978 @@
+{
+  "spreadsheet_id": "",
+  "total_evals": 58,
+  "passed": 58,
+  "pass_rate": 1.0,
+  "evals": [
+    {
+      "prompt_id": "analysis.data-analysis-plan",
+      "test": "retention-drop",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 548,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Defines retention precisely using customer_id and order_date, including cohort construction",
+        "Proposes segmenting by channel and coupon usage to localize the drop",
+        "Warns that Q3 cohorts may be right-censored for a 90-day window",
+        "Distinguishes correlational findings from causal claims"
+      ]
+    },
+    {
+      "prompt_id": "analysis.swot",
+      "test": "bookstore-chain",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 456,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Places rising rents and Amazon under Threats, not Weaknesses",
+        "Items are specific to the bookstore chain, not generic",
+        "Includes SO/WO/ST/WT strategies and ties top priorities to the online store decision",
+        "Labels facts versus inferences"
+      ]
+    },
+    {
+      "prompt_id": "analysis.business-root-cause",
+      "test": "support-resolution-time",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 544,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Restates the problem as a measurable gap without presupposing a cause",
+        "Considers tool rollout, staffing loss and volume as distinct branches with 5 Whys chains",
+        "Notes that a 15% volume increase alone cannot explain a doubling",
+        "Proposes validation tests and countermeasures with metrics"
+      ]
+    },
+    {
+      "prompt_id": "analysis.decision-matrix",
+      "test": "crm-choice",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 463,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Proposes criteria with weights summing to 100%",
+        "Treats the budget as a must-have and checks each option against it",
+        "Shows weighted totals with correct arithmetic",
+        "Includes a sensitivity check and a recommendation with confidence"
+      ]
+    },
+    {
+      "prompt_id": "analysis.argument-critique",
+      "test": "four-day-week",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 503,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Identifies post hoc / correlation-causation and hasty generalization from one company",
+        "Identifies the ad hominem / name-calling (\"dinosaurs\")",
+        "Steelman keeps the pro four-day-week conclusion with better evidence and scope",
+        "Remains neutral about whether the four-day week is good"
+      ]
+    },
+    {
+      "prompt_id": "business.lean-business-plan",
+      "test": "diabetes-meal-kits",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 463,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Includes all 9 Lean Canvas blocks in a table",
+        "Labels market size and pricing figures as estimates or assumptions",
+        "Lists 3 riskiest assumptions each with a concrete cheap experiment and metric",
+        "Gives honest critique (e.g. competition from existing meal kits, regulatory/health claims)"
+      ]
+    },
+    {
+      "prompt_id": "business.go-to-market-strategy",
+      "test": "soc2-tool-launch",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 480,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Defines a narrow ICP (e.g. CTOs or security leads at SaaS companies facing first audit)",
+        "Includes a positioning statement and prioritizes 2-3 channels with rationale",
+        "Launch plan fits 90 days and a lean budget",
+        "Provides a north-star metric and leading indicators with targets"
+      ]
+    },
+    {
+      "prompt_id": "business.meeting-action-items",
+      "test": "growth-sync",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 435,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Records \"simplify pricing to 3 tiers\" as a decision",
+        "Assigns copy drafting to Lee with due date Friday 2026-11-27",
+        "Marks the legal refund-wording check as UNASSIGNED and lists it as an open question",
+        "Treats ads budget as a follow-up topic, not a decision"
+      ]
+    },
+    {
+      "prompt_id": "business.product-requirements-doc",
+      "test": "shared-inbox",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 502,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Requirements are numbered, prioritized P0/P1/P2, and testable",
+        "Each P0 requirement has Given/When/Then acceptance criteria",
+        "Includes explicit non-goals and a metric tied to reducing the 12% missed emails",
+        "Covers edge cases such as assignment conflicts or permissions"
+      ]
+    },
+    {
+      "prompt_id": "business.product-requirements-doc",
+      "test": "with-constraints",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 502,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Addresses both SMS and authenticator app methods",
+        "Milestones fit within 8 weeks",
+        "Includes recovery/lockout edge cases and security risks"
+      ]
+    },
+    {
+      "prompt_id": "business.competitive-analysis",
+      "test": "hardware-issue-tracker",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 454,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Includes a comparison matrix covering all three competitors",
+        "Acknowledges real competitor strengths (e.g. Jira ecosystem, Linear speed/UX)",
+        "Recommendations target hardware-specific gaps such as BOM or CAD workflows",
+        "Flags pricing or feature claims as items to verify rather than stating invented numbers"
+      ]
+    },
+    {
+      "prompt_id": "coding.code-review",
+      "test": "division-by-empty-list",
+      "result": "PASS",
+      "checks": "11/11",
+      "tokens": 556,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Flags ZeroDivisionError when the list is empty as a Major or Blocker issue",
+        "Proposes a concrete fix such as guarding the empty case or raising a clear error",
+        "Uses the Severity",
+        "Location",
+        "Problem",
+        "Suggested fix table",
+        "Gives an explicit overall verdict"
+      ]
+    },
+    {
+      "prompt_id": "coding.code-review",
+      "test": "sql-injection",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 556,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Identifies the SQL injection vulnerability as a Blocker",
+        "Recommends parameterized queries with a concrete patch",
+        "Mentions missing error handling or response handling"
+      ]
+    },
+    {
+      "prompt_id": "coding.debug-root-cause",
+      "test": "race-condition-cache",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 540,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Identifies a race between insertion and eviction across threads as the root cause",
+        "Presents multiple ranked hypotheses with evidence",
+        "Proposes a minimal fix such as returning the local value or using a lock",
+        "Includes a concurrency regression test or reproduction step"
+      ]
+    },
+    {
+      "prompt_id": "coding.debug-root-cause",
+      "test": "missing-trace",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 540,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Explains that date-only ISO strings are parsed as UTC and shifted by local timezone",
+        "States assumptions given the missing environment details",
+        "Suggests a concrete fix and a test across timezones"
+      ]
+    },
+    {
+      "prompt_id": "coding.write-unit-tests",
+      "test": "slugify-ts",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 456,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Covers empty string, whitespace-only, multiple spaces and mixed case",
+        "Writes a failing test exposing that punctuation is not stripped and flags it as a bug",
+        "Test code is complete and runnable with Vitest imports",
+        "Includes a test plan table"
+      ]
+    },
+    {
+      "prompt_id": "coding.refactor-readability",
+      "test": "python-discount-loop",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 477,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Renames cryptic identifiers to meaningful names",
+        "Replaces the magic numbers 100 and 0.9 with named constants",
+        "Refactored code returns identical results for all inputs",
+        "Lists named refactorings with justification"
+      ]
+    },
+    {
+      "prompt_id": "coding.explain-code",
+      "test": "debounce-junior",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 468,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Correctly explains that only the last call within the window executes after ms milliseconds",
+        "Explains the closure keeping the timer variable private across calls",
+        "Includes a concrete traced example of multiple rapid calls",
+        "Notes a gotcha such as lost this binding or no cancel/flush method"
+      ]
+    },
+    {
+      "prompt_id": "coding.system-design-doc",
+      "test": "url-shortener",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 540,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Computes plausible write and read QPS and storage estimates from 100M links/month",
+        "Defines endpoints for create, redirect and analytics with example request/response",
+        "Discusses ID generation and caching trade-offs with at least two alternatives",
+        "Respects the AWS-only constraint and includes a rollout plan"
+      ]
+    },
+    {
+      "prompt_id": "coding.system-design-doc",
+      "test": "minimal-inputs",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 540,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "States explicit scale assumptions since none were given",
+        "Handles double-booking with a concrete concurrency strategy",
+        "Lists open questions for stakeholders"
+      ]
+    },
+    {
+      "prompt_id": "creative.short-story",
+      "test": "lighthouse-letters",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 376,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Story is roughly 1,080-1,320 words and opens in scene",
+        "Protagonist has a clear want and makes a meaningful choice",
+        "Ending is earned, ties back to the letters, and avoids an explicit moral",
+        "Uses concrete sensory detail rather than summary exposition"
+      ]
+    },
+    {
+      "prompt_id": "creative.short-story",
+      "test": "middle-grade-sci-fi",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 376,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Language and themes suit 9-12 year olds",
+        "Uses first-person past tense consistently",
+        "Length is close to 800 words"
+      ]
+    },
+    {
+      "prompt_id": "creative.divergent-brainstorm",
+      "test": "library-teens",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 472,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Generates about 30 distinct ideas grouped into 4-7 named clusters",
+        "Includes unconventional ideas alongside practical quick wins",
+        "Provides a top-5 table scored on impact, feasibility and novelty",
+        "Starts with \"How might we\" reframes"
+      ]
+    },
+    {
+      "prompt_id": "creative.divergent-brainstorm",
+      "test": "constrained-brainstorm",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 472,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Produces about 20 non-duplicate ideas",
+        "Shortlist respects the no-hire and $2,000 constraints",
+        "Scores ideas on cost, waste reduction and employee buy-in"
+      ]
+    },
+    {
+      "prompt_id": "creative.brand-naming-tagline",
+      "test": "refill-cleaning",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 472,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Provides 15 names spanning multiple labeled naming styles",
+        "Taglines are 7 words or fewer and specific to refills/sustainability/convenience",
+        "States that trademark and domain availability must be verified",
+        "Shortlists 3 name + tagline combinations with reasoning"
+      ]
+    },
+    {
+      "prompt_id": "creative.brand-naming-tagline",
+      "test": "constrained-naming",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 472,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "No name contains \"AI\" or \"books\"",
+        "Names are at most 2 syllables",
+        "Tone of taglines is playful and witty"
+      ]
+    },
+    {
+      "prompt_id": "creative.worldbuilding-character",
+      "test": "water-empire",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 513,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "World rules state costs and limits of memory distillation and water currency",
+        "Character's skills and disgrace follow logically from the world's rules",
+        "Profile includes want vs. need, a contradiction, a secret and a dialogue voice sample",
+        "Provides 3-5 concrete story hooks arising from the setting's tensions"
+      ]
+    },
+    {
+      "prompt_id": "learning.concept-explainer",
+      "test": "bayes-undergrad",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 552,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Starts with a plain-language core idea before introducing the formula",
+        "Gives an analogy and explicitly states where it breaks down",
+        "Includes a correct worked numeric example (e.g. medical test false positives)",
+        "Ends with three check questions of increasing difficulty with answers"
+      ]
+    },
+    {
+      "prompt_id": "learning.concept-explainer",
+      "test": "recursion-kid",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 552,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Uses vocabulary suitable for a 12-year-old",
+        "Analogy is drawn from video games",
+        "Mentions the base case as a key idea and a common misconception"
+      ]
+    },
+    {
+      "prompt_id": "learning.study-plan",
+      "test": "aws-cert",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 545,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Weekly hours never exceed 6",
+        "Includes practice exams or active recall each week",
+        "Provides a week-by-week table covering all 8 weeks",
+        "Lists risks with concrete fallbacks"
+      ]
+    },
+    {
+      "prompt_id": "learning.study-plan",
+      "test": "spanish-unrealistic",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 545,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "States plainly that C1 in 2 months at 3 hours/week is unrealistic",
+        "Proposes a reduced scope (e.g. A2) or longer timeline",
+        "Still delivers a usable plan for the adjusted goal"
+      ]
+    },
+    {
+      "prompt_id": "learning.quiz-flashcard-generator",
+      "test": "photosynthesis",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 506,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Produces 8 questions with an answer key containing explanations",
+        "Multiple-choice items have 4 options with plausible distractors",
+        "Flashcards are given as valid CSV with a front,back,tags header",
+        "Does not introduce facts unsupported by the source text"
+      ]
+    },
+    {
+      "prompt_id": "learning.quiz-flashcard-generator",
+      "test": "topic-only-defaults",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 506,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Generates 10 items mixing recall and analysis",
+        "Covers alliances, militarism, imperialism, nationalism and the assassination of Franz Ferdinand",
+        "Each answer has a one-sentence explanation"
+      ]
+    },
+    {
+      "prompt_id": "learning.socratic-tutor",
+      "test": "geometric-series",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 522,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "First turn asks what the learner knows or has tried instead of explaining",
+        "Asks exactly one question",
+        "Does not reveal that the remaining gap halves each time or give the full proof",
+        "Turn is under 80 words"
+      ]
+    },
+    {
+      "prompt_id": "meta.prompt-improver",
+      "test": "vague-blog-prompt",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 382,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Identifies missing audience, length and format as weaknesses",
+        "Rewritten prompt includes a role, task, constraints and an output format",
+        "Keeps the original intent (blog post about AI)"
+      ]
+    },
+    {
+      "prompt_id": "meta.system-prompt-builder",
+      "test": "invoicing-support",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 657,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "System prompt includes identity, tool-use rules, boundaries and uncertainty handling sections",
+        "Uses only the three listed tools and explains when to call each",
+        "Encodes the no-tax-advice and data-privacy rules and the refund-via-ticket policy",
+        "Edge-case table covers prompt injection and an out-of-scope request"
+      ]
+    },
+    {
+      "prompt_id": "meta.few-shot-generator",
+      "test": "email-classifier",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 571,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Produces 6 examples whose outputs are valid JSON with exactly the specified keys",
+        "Covers all four intents and includes at least one ambiguous or edge-case email",
+        "Includes a coverage plan table that matches the examples",
+        "Inputs look like realistic informal emails"
+      ]
+    },
+    {
+      "prompt_id": "meta.prompt-eval-generator",
+      "test": "meeting-summarizer",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 656,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Generates 8 test cases spanning happy path, edge, ambiguity, adversarial and regression buckets",
+        "Includes regression cases for invented owners and the 5-bullet limit",
+        "Test cases are valid YAML with realistic transcript inputs",
+        "Rubric has anchored 1/3/5 descriptions and weights summing to 100%"
+      ]
+    },
+    {
+      "prompt_id": "productivity.weekly-plan",
+      "test": "manager-week",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 574,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Classifies the budget deck as Q1 and the onboarding doc as Q2",
+        "Schedules deep work in the mornings and avoids the all-hands slot",
+        "Shows a capacity check within 70% of available time",
+        "Gives a decision for every task"
+      ]
+    },
+    {
+      "prompt_id": "productivity.project-breakdown",
+      "test": "help-center",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 543,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Milestones are deliverables with target dates within 10 weeks",
+        "Tasks have IDs, owners, three-point estimates and dependencies",
+        "Includes the one-week legal review on the critical path",
+        "Lists risks with mitigations"
+      ]
+    },
+    {
+      "prompt_id": "productivity.project-breakdown",
+      "test": "wedding-defaults",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 543,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "States assumptions about budget and location since they are missing",
+        "Includes milestones such as venue booked and invitations sent",
+        "Identifies a critical path"
+      ]
+    },
+    {
+      "prompt_id": "productivity.decision-premortem",
+      "test": "job-offer",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 619,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Scores both options against all four criteria with rationales",
+        "Pre-mortem lists plausible failure reasons such as the startup failing to raise funding",
+        "Names relevant biases and gives a confidence percentage",
+        "Produces a decision-journal entry with a suggested review date"
+      ]
+    },
+    {
+      "prompt_id": "productivity.sop-checklist",
+      "test": "it-onboarding",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 568,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Procedure has numbered imperative steps with roles (HR, IT, Manager)",
+        "Includes a decision branch for laptop in stock vs. order",
+        "Adds VPN access as an explicit step and includes it in the checklist",
+        "Lists open questions for ambiguous details instead of inventing policy"
+      ]
+    },
+    {
+      "prompt_id": "research.literature-review",
+      "test": "remote-work-productivity",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 515,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Synthesizes the conflicting findings and explains them via differences in context or method",
+        "Cites only Bloom et al. 2015 and Gibbs et al. 2023 without inventing other sources",
+        "Notes that two sources are insufficient and suggests additional source types",
+        "Includes the source summary and evidence strength tables"
+      ]
+    },
+    {
+      "prompt_id": "research.question-methodology",
+      "test": "gamified-physio",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 538,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Selects a precise, measurable research question with a defined adherence outcome",
+        "Proposes a feasible design such as a randomized or quasi-experimental trial within one clinic",
+        "Gives a sample size rationale consistent with ~200 available patients",
+        "Addresses ethics, contamination or other validity threats"
+      ]
+    },
+    {
+      "prompt_id": "research.source-credibility",
+      "test": "coffee-blog",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 540,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Rates authority and currency as weak because there is no author or date",
+        "Flags causal overclaiming (\"cures\", \"prevents\") and the vague \"a recent study\"",
+        "Recommends locating the original peer-reviewed study via lateral reading",
+        "Concludes the source is unfit for an academic essay"
+      ]
+    },
+    {
+      "prompt_id": "research.interview-survey-design",
+      "test": "trial-conversion-survey",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 526,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Every question maps to the conversion objective via the objective map",
+        "Avoids leading and double-barreled questions and shows bias rewrites",
+        "Uses appropriate response formats including \"Other\" options",
+        "Fits roughly within 10 minutes and includes a pilot plan"
+      ]
+    },
+    {
+      "prompt_id": "research.interview-survey-design",
+      "test": "interview-guide",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 526,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Uses open-ended questions with follow-up probes",
+        "Asks about specific recent past behavior rather than hypotheticals",
+        "Topics fit a 30-minute interview"
+      ]
+    },
+    {
+      "prompt_id": "writing.long-form-article",
+      "test": "async-communication-post",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 514,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Article is roughly 1,350-1,650 words with descriptive H2/H3 headings",
+        "Opens with a hook and states a clear core takeaway for engineering managers",
+        "Uses concrete examples rather than generic claims and invents no statistics",
+        "Includes a working title, alternatives and a meta description under 155 characters"
+      ]
+    },
+    {
+      "prompt_id": "writing.long-form-article",
+      "test": "custom-tone-and-points",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 514,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Explains technical debt without unexplained jargon",
+        "Incorporates the interest-rate metaphor, a story and a checklist",
+        "Stays near 1,000 words in a plain-spoken tone"
+      ]
+    },
+    {
+      "prompt_id": "writing.professional-email",
+      "test": "extension-request",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 440,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "States the extension request in the first two sentences",
+        "Mentions the March 14 date and no extra cost without inventing other facts",
+        "Contains exactly one clear call to action asking Dana to approve",
+        "Subject line is specific and under 10 words"
+      ]
+    },
+    {
+      "prompt_id": "writing.professional-email",
+      "test": "decline-vendor",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 440,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Clearly declines without ambiguity",
+        "Mentions pricing reason and openness to revisit next year",
+        "Body is brief and courteous, signed Priya Shah"
+      ]
+    },
+    {
+      "prompt_id": "writing.copyedit-tighten",
+      "test": "wordy-onboarding-sentence",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 397,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Produces a noticeably shorter sentence such as \"Give new hires prompt access to the systems they need.\"",
+        "Preserves the meaning about onboarding and system access",
+        "Reports original and edited word counts with a percentage reduction",
+        "Lists key change types such as removing \"in order to\" and nominalizations"
+      ]
+    },
+    {
+      "prompt_id": "writing.copyedit-tighten",
+      "test": "ap-style-press-blurb",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 397,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Corrects \"has went\" to \"has gone\" (or rephrases) and \"it's\" to \"its\"",
+        "Applies AP number style (e.g. \"50%\")",
+        "Does not add facts not present in the original"
+      ]
+    },
+    {
+      "prompt_id": "writing.multi-length-summary",
+      "test": "board-memo",
+      "result": "PASS",
+      "checks": "8/8",
+      "tokens": 413,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "TL;DR is a single sentence under 30 words capturing growth and key decisions",
+        "Preserves exact figures (18%, $4.2M, 3.1%, 6 engineers, Q2)",
+        "Adds no facts not present in the memo",
+        "Includes a key facts table with the numbers and decisions"
+      ]
+    },
+    {
+      "prompt_id": "writing.multi-length-summary",
+      "test": "focused-summary",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 413,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Identifies the config change disabling caching as root cause",
+        "Lists both action items accurately",
+        "Keeps times and the 400% figure exact"
+      ]
+    },
+    {
+      "prompt_id": "writing.audience-tone-rewrite",
+      "test": "technical-to-customer",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 406,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Removes or explains jargon like OAuth and PKCE in plain terms",
+        "Conveys that sign-in is now more secure without overstating claims",
+        "States a one-sentence core message and lists what changed"
+      ]
+    },
+    {
+      "prompt_id": "writing.audience-tone-rewrite",
+      "test": "casual-to-formal",
+      "result": "PASS",
+      "checks": "7/7",
+      "tokens": 406,
+      "judge": "",
+      "lint_score": 100,
+      "lint_warnings": 0,
+      "run_at": "2026-12-05 06:56",
+      "rubric": [
+        "Uses formal, reassuring language with no slang",
+        "Keeps the one-week delay and the 21st as the new date",
+        "Explains the reason (quality issues) without alarming detail"
+      ]
+    }
+  ]
+}

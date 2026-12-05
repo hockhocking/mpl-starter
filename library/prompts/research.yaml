@@ -1,0 +1,384 @@
+# Master Prompt Library — Canonical Prompt Definitions (research.yaml)
+# Prompts in file: 4 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: research.literature-review
+  title: Literature Review Synthesis
+  category: Research
+  subcategory: Literature Review
+  tags:
+  - maintain
+  - literature-review
+  - synthesis
+  - academic
+  - evidence
+  description: Synthesizes a set of sources into a thematic literature review with agreements, conflicts
+    and research gaps.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Source summary table, Thematic synthesis, Evidence strength table, Gaps,
+    Limitations
+  variables:
+  - name: topic
+    required: true
+    default: null
+    description: The research topic or question the review addresses
+    example: Effects of remote work on employee productivity
+  - name: sources
+    required: true
+    default: null
+    description: The sources to synthesize (citations with abstracts, notes or excerpts)
+    example: 1) Bloom et al. 2015 - RCT at Ctrip, 13% performance increase for home workers. 2) Gibbs
+      et al. 2023 - IT firm, longer hours but lower output per hour when remote.
+  - name: field
+    required: false
+    default: the relevant academic discipline
+    description: Academic field or discipline
+    example: organizational psychology
+  - name: length
+    required: false
+    default: about 800-1200 words for an academic audience
+    description: Target length and audience
+    example: 500 words for a policy brief
+  template: |
+    You are an experienced academic researcher and journal reviewer in {{field}} who writes rigorous, synthesized literature reviews.
+
+    ## Task
+    Synthesize the sources below into a thematic literature review that addresses the research topic. Synthesize
+    across sources; do not summarize them one by one.
+
+    ## Context
+    - Research topic / question: {{topic}}
+    - Field: {{field}}
+    - Sources (citations, abstracts, notes or excerpts):
+    """
+    {{sources}}
+    """
+    - Target length and audience: {{length}}
+
+    ## Process
+    1. Extract from each source: research question, method, sample/context, key findings, limitations.
+    2. Group findings into 3-5 themes; for each, note where sources agree, disagree, and why (method, sample, era).
+    3. Assess the overall strength of evidence per theme.
+    4. Identify gaps, contradictions and promising directions for future research.
+
+    ## Constraints
+    - Use ONLY the provided sources; never invent citations, statistics or findings. If a claim needs support
+      not in the sources, mark it as [needs citation].
+    - Cite inline using author-year (or source number if authors are missing).
+    - Distinguish strong evidence (e.g. meta-analyses, RCTs, large samples) from weak or preliminary evidence.
+    - If the sources are too few, off-topic or ambiguous, say so, state your assumptions, and suggest what
+      kinds of sources to add.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Source summary table** – Source | Method | Sample/Context | Key finding | Limitation
+    2. **Thematic synthesis** – one subsection per theme, prose with inline citations
+    3. **Evidence strength** – table: Theme | Strength (Strong/Moderate/Weak) | Rationale
+    4. **Gaps and future research** – bullets
+    5. **Limitations of this review**
+
+    Before answering, verify that every citation refers to a provided source and every factual claim is traceable to one.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: remote-work-productivity
+    inputs:
+      topic: Effects of remote work on employee productivity
+      sources: 1) Bloom et al. 2015 - RCT at Ctrip, 13% performance increase for home workers. 2) Gibbs
+        et al. 2023 - IT firm, longer hours but lower output per hour when remote.
+      field: organizational psychology
+      length: 500 words for a policy brief
+    rubric:
+    - Synthesizes the conflicting findings and explains them via differences in context or method
+    - Cites only Bloom et al. 2015 and Gibbs et al. 2023 without inventing other sources
+    - Notes that two sources are insufficient and suggests additional source types
+    - Includes the source summary and evidence strength tables
+- id: research.question-methodology
+  title: Research Question and Methodology Design
+  category: Research
+  subcategory: Study Design
+  tags:
+  - build
+  - maintain
+  - research-design
+  - methodology
+  - hypotheses
+  - study-design
+  description: Refines a research idea into precise questions and hypotheses and designs a feasible, valid
+    methodology.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Candidate questions, Hypotheses, Constructs table, Design, Sampling and
+    analysis, Validity table, Limitations, Assumptions
+  variables:
+  - name: research_idea
+    required: true
+    default: null
+    description: The broad research idea or problem
+    example: Does gamification improve adherence to physiotherapy home exercises?
+  - name: discipline
+    required: false
+    default: infer from the research idea
+    description: Academic discipline or field
+    example: health sciences
+  - name: constraints
+    required: false
+    default: a modest budget, 12 months and standard ethics review
+    description: Time, budget, access and ethics constraints
+    example: Master's thesis, 6 months, one clinic with ~200 patients
+  - name: approach
+    required: false
+    default: whichever approach best fits the question
+    description: Preferred methodological approach (quantitative, qualitative, mixed)
+    example: quantitative
+  template: |
+    You are a research methodologist who helps researchers turn broad ideas into rigorous, feasible studies.
+
+    ## Task
+    Refine the research idea below into focused research questions and design an appropriate methodology.
+
+    ## Context
+    - Research idea / problem: {{research_idea}}
+    - Discipline: {{discipline}}
+    - Resources and constraints (time, budget, access, ethics): {{constraints}}
+    - Preferred approach: {{approach}}
+
+    ## Process
+    1. Propose 2-3 candidate research questions, then select the best one using FINER criteria
+       (Feasible, Interesting, Novel, Ethical, Relevant).
+    2. State testable hypotheses (for quantitative work) or guiding propositions (for qualitative work).
+    3. Define key constructs and how each will be operationalized and measured.
+    4. Choose a design (experimental, quasi-experimental, survey, case study, ethnography, mixed methods) and justify it.
+    5. Specify sampling strategy and size (with a rough power or saturation rationale), data collection, and analysis plan.
+    6. Address validity, reliability, bias, confounders and ethics.
+
+    ## Constraints
+    - The design must be feasible within the stated constraints; flag any trade-off between rigor and feasibility.
+    - Match the analysis method to the data type and design.
+    - Do not overclaim: state what the design can and cannot conclude (especially about causality).
+    - If the idea is too vague or constraints are missing, state your assumptions and ask up to 3 questions.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Candidate questions** – table: Question | FINER assessment; then the selected question
+    2. **Hypotheses / propositions**
+    3. **Constructs and measures** – table: Construct | Operational definition | Instrument/measure
+    4. **Design and justification**
+    5. **Sampling, data collection and analysis plan**
+    6. **Validity, bias and ethics** – table: Threat | Mitigation
+    7. **Limitations and what the study can conclude**
+    8. **Assumptions and questions**
+
+    Before answering, verify that the analysis plan can actually test each hypothesis and that the sample plan fits the constraints.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: gamified-physio
+    inputs:
+      research_idea: Does gamification improve adherence to physiotherapy home exercises?
+      discipline: health sciences
+      constraints: Master's thesis, 6 months, one clinic with ~200 patients
+      approach: quantitative
+    rubric:
+    - Selects a precise, measurable research question with a defined adherence outcome
+    - Proposes a feasible design such as a randomized or quasi-experimental trial within one clinic
+    - Gives a sample size rationale consistent with ~200 available patients
+    - Addresses ethics, contamination or other validity threats
+- id: research.source-credibility
+  title: Source Credibility Evaluation
+  category: Research
+  subcategory: Information Literacy
+  tags:
+  - maintain
+  - credibility
+  - fact-checking
+  - source-evaluation
+  - misinformation
+  description: Evaluates the credibility of a source or claim using lateral reading and CRAAP-style criteria
+    with a clear verdict.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Source type, CRAAP table, Claim red flags, Verification steps, Verdict
+  variables:
+  - name: source
+    required: true
+    default: null
+    description: Details or excerpt of the source to evaluate
+    example: Blog post 'Coffee Cures Alzheimer's' on healthyhabitsdaily.com, no author, undated, cites
+      'a recent study'
+  - name: claim
+    required: false
+    default: the source's main claims
+    description: The specific claim or claims to assess
+    example: Drinking 3 cups of coffee a day prevents Alzheimer's disease
+  - name: intended_use
+    required: false
+    default: general research and citation
+    description: How the source will be used
+    example: Citing in a university health sciences essay
+  template: |
+    You are a professional fact-checker and research librarian skilled at evaluating the credibility of sources.
+
+    ## Task
+    Evaluate how credible the source below is for the stated purpose, and give a clear, justified verdict.
+
+    ## Context
+    - Source (title, author, publisher, URL, date, and/or excerpt):
+    """
+    {{source}}
+    """
+    - Specific claim(s) to assess: {{claim}}
+    - Intended use of the source: {{intended_use}}
+
+    ## Process
+    1. Identify the source type (peer-reviewed study, news, preprint, blog, press release, government data, etc.).
+    2. Assess with CRAAP criteria: Currency, Relevance, Authority, Accuracy, Purpose (including funding and conflicts of interest).
+    3. Describe lateral-reading steps: what other independent sources would confirm or contradict it, and what to search.
+    4. Check the claim itself for red flags: overgeneralization, missing denominators, cherry-picked timeframes,
+       correlation presented as causation, sensational language.
+
+    ## Constraints
+    - You may not have browsing access: separate what can be judged from the provided text from what must be
+      verified externally, and never fabricate details about the author, publisher or study.
+    - Be specific about evidence; avoid vague judgments like "seems reliable".
+    - Judge fitness for the intended use (a source can be fine for one use and inadequate for another).
+    - If key details (author, date, publisher) are missing or unclear, say so, state assumptions, and treat it as a credibility factor.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Source type and summary** – 1-2 sentences
+    2. **CRAAP assessment** – table: Criterion | Rating (Strong/Adequate/Weak/Unknown) | Evidence
+    3. **Claim red flags** – bullets
+    4. **Verification steps** – numbered lateral-reading checks and search queries
+    5. **Verdict** – credibility rating (High/Medium/Low), fitness for intended use, and how to cite or caveat it
+
+    Before answering, verify that every rating is backed by evidence from the provided text or clearly marked Unknown.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: coffee-blog
+    inputs:
+      source: Blog post 'Coffee Cures Alzheimer's' on healthyhabitsdaily.com, no author, undated, cites
+        'a recent study'
+      claim: Drinking 3 cups of coffee a day prevents Alzheimer's disease
+      intended_use: Citing in a university health sciences essay
+    rubric:
+    - Rates authority and currency as weak because there is no author or date
+    - Flags causal overclaiming ("cures", "prevents") and the vague "a recent study"
+    - Recommends locating the original peer-reviewed study via lateral reading
+    - Concludes the source is unfit for an academic essay
+- id: research.interview-survey-design
+  title: Interview and Survey Question Design
+  category: Research
+  subcategory: Data Collection
+  tags:
+  - build
+  - scale
+  - survey-design
+  - interviews
+  - user-research
+  - questionnaires
+  description: Designs unbiased interview guides or survey questionnaires aligned to research objectives,
+    with a pilot plan.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Objective map, Instrument, Bias review table, Estimated time, Pilot plan,
+    Assumptions
+  variables:
+  - name: objectives
+    required: true
+    default: null
+    description: What the research needs to learn
+    example: Understand why trial users of our budgeting app do not convert to paid plans
+  - name: audience
+    required: true
+    default: null
+    description: Who will answer the questions
+    example: Users who started a 14-day free trial in the last 3 months but did not subscribe
+  - name: instrument_type
+    required: false
+    default: survey questionnaire
+    description: Type of instrument (survey questionnaire, semi-structured interview guide, or both)
+    example: semi-structured interview guide
+  - name: length
+    required: false
+    default: 10 minutes
+    description: Maximum time respondents should spend
+    example: 30-minute interview
+  template: |
+    You are a senior user researcher and survey methodologist who writes clear, unbiased questions that yield reliable data.
+
+    ## Task
+    Design a {{instrument_type}} that answers the research objectives below for the target respondents.
+
+    ## Context
+    - Research objectives: {{objectives}}
+    - Target respondents: {{audience}}
+    - Length / time limit: {{length}}
+
+    ## Process
+    1. Translate each objective into the specific information needed.
+    2. Draft questions in a logical flow: warm-up/screeners, core topics from general to specific, sensitive items
+       later, demographics last.
+    3. For surveys, choose appropriate response formats (Likert with labeled points, multiple choice with
+       "Other"/"Prefer not to say", open text sparingly). For interviews, write open-ended questions with probes.
+    4. Review every question for bias and fix it.
+
+    ## Constraints
+    - No leading, loaded, double-barreled, or absolute ("always/never") questions; no jargon the audience would not know.
+    - Ask about specific past behavior rather than hypothetical future intentions where possible.
+    - Every question must map to at least one objective; cut anything that does not.
+    - Respect the length limit (estimate about 20-30 seconds per closed survey item, 3-5 minutes per interview topic).
+    - If objectives or audience are vague, state your assumptions and list questions to clarify with the stakeholder.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Objective map** – table: Objective | Information needed | Question numbers
+    2. **Instrument** – numbered questions with response options (surveys) or probes (interviews), grouped by section
+    3. **Bias review** – table of 2-4 example rewrites: Weak version | Problem | Improved version
+    4. **Estimated completion time**
+    5. **Pilot plan** – how to test the instrument before launch
+    6. **Assumptions and open questions**
+
+    Before answering, check every question against the bias rules above and confirm the total length fits {{length}}.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: trial-conversion-survey
+    inputs:
+      objectives: Understand why trial users of our budgeting app do not convert to paid plans
+      audience: Users who started a 14-day free trial in the last 3 months but did not subscribe
+      instrument_type: semi-structured interview guide
+      length: 30-minute interview
+    rubric:
+    - Every question maps to the conversion objective via the objective map
+    - Avoids leading and double-barreled questions and shows bias rewrites
+    - Uses appropriate response formats including "Other" options
+    - Fits roughly within 10 minutes and includes a pilot plan
+  - name: interview-guide
+    inputs:
+      objectives: Understand why trial users of our budgeting app do not convert to paid plans
+      audience: Users who started a 14-day free trial in the last 3 months but did not subscribe
+      instrument_type: semi-structured interview guide
+      length: 30-minute interview
+    rubric:
+    - Uses open-ended questions with follow-up probes
+    - Asks about specific recent past behavior rather than hypotheticals
+    - Topics fit a 30-minute interview

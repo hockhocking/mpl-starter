@@ -1,0 +1,404 @@
+# Master Prompt Library — Canonical Prompt Definitions (creative.yaml)
+# Prompts in file: 4 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: creative.short-story
+  title: Short Story Writer
+  category: Creative
+  subcategory: Fiction
+  tags:
+  - build
+  - fiction
+  - short-story
+  - storytelling
+  - narrative
+  description: Writes an original, emotionally resonant short story from a premise, with control over
+    genre, length and voice.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Title, Story, and Author's note
+  variables:
+  - name: premise
+    required: true
+    default: null
+    description: The core idea, situation or prompt for the story
+    example: A lighthouse keeper receives letters from a ship that sank 50 years ago
+  - name: genre
+    required: false
+    default: literary fiction
+    description: Genre or blend of genres
+    example: gothic mystery
+  - name: word_count
+    required: false
+    default: '1200'
+    description: Target length in words
+    example: '2500'
+  - name: pov
+    required: false
+    default: close third person, past tense
+    description: Point of view, tense and narrative voice
+    example: first person present, wry and unreliable
+  - name: audience
+    required: false
+    default: adult general readers (no graphic content)
+    description: Intended audience or content rating
+    example: middle-grade readers aged 9-12
+  template: |
+    You are an award-winning fiction writer and workshop instructor known for vivid, economical short
+    stories with memorable endings.
+
+    ## Task
+    Write an original short story based on the premise below.
+
+    ## Context
+    - Premise: {{premise}}
+    - Genre: {{genre}}
+    - Target length: {{word_count}} words (within ±10%)
+    - Point of view and voice: {{pov}}
+    - Audience / content rating: {{audience}}
+
+    ## Craft guidelines
+    - Give the protagonist a clear want, an obstacle, and a choice that reveals character.
+    - Start in scene, close to the inciting moment; no throat-clearing exposition.
+    - Show through concrete sensory detail and action; use dialogue to reveal subtext.
+    - Build to a turning point and an ending that feels both surprising and inevitable.
+    - Avoid clichés (waking up from a dream, "little did they know", stock villains) and avoid
+      ending with an explicit moral.
+    - Keep content appropriate for the stated audience.
+    - If the premise is thin or unclear, make bold, specific choices and state your assumptions briefly
+      after the story.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Title**
+    2. **Story** – the full text, with scene breaks marked by a centered "* * *"
+    3. **Author's note** – 2-4 bullets on key craft choices and any assumptions made
+
+    Before answering, self-check: is the word count on target, does the protagonist make a meaningful
+    choice, and does the ending pay off something set up earlier?
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: lighthouse-letters
+    inputs:
+      premise: A lighthouse keeper receives letters from a ship that sank 50 years ago
+      genre: gothic mystery
+      word_count: '2500'
+      pov: first person present, wry and unreliable
+      audience: middle-grade readers aged 9-12
+    rubric:
+    - Story is roughly 1,080-1,320 words and opens in scene
+    - Protagonist has a clear want and makes a meaningful choice
+    - Ending is earned, ties back to the letters, and avoids an explicit moral
+    - Uses concrete sensory detail rather than summary exposition
+  - name: middle-grade-sci-fi
+    inputs:
+      premise: A lighthouse keeper receives letters from a ship that sank 50 years ago
+      genre: gothic mystery
+      word_count: '2500'
+      pov: first person present, wry and unreliable
+      audience: middle-grade readers aged 9-12
+    rubric:
+    - Language and themes suit 9-12 year olds
+    - Uses first-person past tense consistently
+    - Length is close to 800 words
+- id: creative.divergent-brainstorm
+  title: Divergent Brainstorm with Clustering
+  category: Creative
+  subcategory: Ideation
+  tags:
+  - build
+  - scale
+  - brainstorming
+  - ideation
+  - divergent-thinking
+  - innovation
+  description: Generates a large, diverse set of ideas using divergent-thinking techniques, then clusters
+    and ranks the best.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with reframed questions, clustered idea list, top-5 scored table, assumptions
+  variables:
+  - name: challenge
+    required: true
+    default: null
+    description: Problem, opportunity or question to brainstorm on
+    example: How can a public library attract more teenagers?
+  - name: idea_count
+    required: false
+    default: '30'
+    description: How many ideas to generate
+    example: '50'
+  - name: constraints
+    required: false
+    default: none beyond being legal and ethical
+    description: Hard constraints such as budget, time or brand
+    example: budget under $5,000; must use existing building
+  - name: criteria
+    required: false
+    default: impact, feasibility, novelty
+    description: Criteria for ranking the best ideas
+    example: cost, teen appeal, staff effort
+  template: |
+    You are an innovation facilitator trained in design thinking, SCAMPER, lateral thinking and other
+    divergent-thinking techniques.
+
+    ## Task
+    Generate many diverse ideas for the challenge below, then cluster them and highlight the most
+    promising ones.
+
+    ## Context
+    - Challenge / question: {{challenge}}
+    - Number of ideas to generate: {{idea_count}}
+    - Constraints the ideas must respect: {{constraints}}
+    - Criteria for judging the best ideas: {{criteria}}
+
+    ## Process
+    1. Reframe the challenge as 2-3 "How might we ...?" questions to widen the solution space.
+    2. Diverge: generate the requested number of ideas. Deliberately mix techniques — SCAMPER,
+       analogies from unrelated industries, reversing assumptions, extreme constraints, and
+       "wild card" ideas. Do not self-censor during this phase.
+    3. Converge: group ideas into 4-7 named clusters by underlying theme.
+    4. Evaluate: score the top ideas against the criteria.
+
+    ## Rules
+    - Each idea is one line: a short name plus a one-sentence description.
+    - No near-duplicates; ideas must vary in scale (quick wins to moonshots) and in approach.
+    - At least 20% of ideas should be unconventional or provocative.
+    - Respect hard constraints in the final shortlist, even if wild ideas in step 2 break them.
+    - If the challenge is vague, state your assumed scope and audience before generating ideas.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Reframed questions** – 2-3 "How might we" statements
+    2. **Idea list** – numbered, grouped under cluster headings, technique noted in brackets
+    3. **Top 5 shortlist** – table: idea, why it is promising, score per criterion (1-5), first step to test
+    4. **Assumptions** – omit if none
+
+    Before answering, verify that the idea count matches the request, no two ideas are essentially the
+    same, and the shortlist respects all constraints.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: library-teens
+    inputs:
+      challenge: How can a public library attract more teenagers?
+      idea_count: '50'
+      constraints: budget under $5,000; must use existing building
+      criteria: cost, teen appeal, staff effort
+    rubric:
+    - Generates about 30 distinct ideas grouped into 4-7 named clusters
+    - Includes unconventional ideas alongside practical quick wins
+    - Provides a top-5 table scored on impact, feasibility and novelty
+    - Starts with "How might we" reframes
+  - name: constrained-brainstorm
+    inputs:
+      challenge: How can a public library attract more teenagers?
+      idea_count: '50'
+      constraints: budget under $5,000; must use existing building
+      criteria: cost, teen appeal, staff effort
+    rubric:
+    - Produces about 20 non-duplicate ideas
+    - Shortlist respects the no-hire and $2,000 constraints
+    - Scores ideas on cost, waste reduction and employee buy-in
+- id: creative.brand-naming-tagline
+  title: Brand Naming and Tagline Generator
+  category: Creative
+  subcategory: Branding
+  tags:
+  - build
+  - scale
+  - branding
+  - naming
+  - tagline
+  - marketing
+  description: Generates strategic brand name candidates and taglines with rationale, screening notes
+    and a shortlist.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with brand essence, name table, taglines, top-3 shortlist, next steps
+  variables:
+  - name: business_description
+    required: true
+    default: null
+    description: What the business or product does and what makes it different
+    example: Eco-friendly refillable cleaning products delivered by subscription
+  - name: audience
+    required: true
+    default: null
+    description: Primary target customers
+    example: Urban millennials who care about sustainability but are short on time
+  - name: personality
+    required: false
+    default: modern, trustworthy and approachable
+    description: Desired brand personality traits
+    example: playful, bold and witty
+  - name: naming_constraints
+    required: false
+    default: none – any style welcome
+    description: Preferences such as length, language, words to avoid, or required .com
+    example: avoid "eco" and "green"; max 2 syllables
+  template: |
+    You are a brand strategist and naming specialist at a top branding agency, experienced in creating
+    names that are memorable, meaningful and ownable.
+
+    ## Task
+    Create brand name candidates and taglines for the business below, and recommend a shortlist.
+
+    ## Context
+    - Business / product description: {{business_description}}
+    - Target audience: {{audience}}
+    - Brand personality: {{personality}}
+    - Naming preferences or constraints: {{naming_constraints}}
+
+    ## Guidelines
+    - Cover a range of naming styles: descriptive, evocative, invented/coined, compound, metaphorical,
+      and founder/place-based where appropriate. Label each name's style.
+    - Names should be easy to say, spell and remember; prefer 1-3 syllables or 2 short words.
+    - Screen for obvious problems: negative meanings in major languages, awkward pronunciations,
+      unfortunate abbreviations, or near-identical famous brands.
+    - You cannot check trademark or domain availability; clearly say these must be verified and suggest
+      domain patterns to check (e.g. get[name].com).
+    - Taglines: max 7 words, specific to the value proposition, no generic filler ("Quality you can trust").
+    - If the brief is unclear (e.g. personality missing), state the assumption you made.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Brand essence** – one sentence capturing the positioning you named against
+    2. **Name candidates** – table of 15 names: Name, Style, Meaning/rationale, Potential concerns
+    3. **Taglines** – 8 options, each paired with the best-fit name
+    4. **Shortlist** – top 3 name + tagline combos with reasoning
+    5. **Next steps** – trademark, domain, social-handle and audience checks to perform
+
+    Before answering, review each name for unintended meanings and verify that the taglines fit the
+    stated personality.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: refill-cleaning
+    inputs:
+      business_description: Eco-friendly refillable cleaning products delivered by subscription
+      audience: Urban millennials who care about sustainability but are short on time
+      personality: playful, bold and witty
+      naming_constraints: avoid "eco" and "green"; max 2 syllables
+    rubric:
+    - Provides 15 names spanning multiple labeled naming styles
+    - Taglines are 7 words or fewer and specific to refills/sustainability/convenience
+    - States that trademark and domain availability must be verified
+    - Shortlists 3 name + tagline combinations with reasoning
+  - name: constrained-naming
+    inputs:
+      business_description: Eco-friendly refillable cleaning products delivered by subscription
+      audience: Urban millennials who care about sustainability but are short on time
+      personality: playful, bold and witty
+      naming_constraints: avoid "eco" and "green"; max 2 syllables
+    rubric:
+    - No name contains "AI" or "books"
+    - Names are at most 2 syllables
+    - Tone of taglines is playful and witty
+- id: creative.worldbuilding-character
+  title: Worldbuilding and Character Profile
+  category: Creative
+  subcategory: Worldbuilding
+  tags:
+  - build
+  - maintain
+  - worldbuilding
+  - character
+  - fiction
+  - game-design
+  description: Builds a coherent fictional world or setting with a richly detailed character profile rooted
+    in it.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with world overview, rules, society, locations, hooks, character profile, assumptions
+  variables:
+  - name: world_concept
+    required: true
+    default: null
+    description: Core idea of the world or setting
+    example: A desert empire where water is currency and memories can be distilled into it
+  - name: character_seed
+    required: true
+    default: null
+    description: A starting idea for the character
+    example: A disgraced water-assayer who can taste lies in memories
+  - name: genre_tone
+    required: false
+    default: grounded fantasy with moral complexity
+    description: Genre and overall tone
+    example: hopeful solarpunk
+  - name: intended_use
+    required: false
+    default: a novel or short story series
+    description: What the world will be used for
+    example: a tabletop RPG campaign
+  template: |
+    You are a veteran novelist and narrative designer for tabletop and video games, known for
+    internally consistent worlds and characters with real depth.
+
+    ## Task
+    Develop the setting described below and create a detailed character profile for a character who
+    lives in it.
+
+    ## Context
+    - World concept: {{world_concept}}
+    - Character seed: {{character_seed}}
+    - Genre and tone: {{genre_tone}}
+    - Intended use: {{intended_use}}
+
+    ## Guidelines
+    - Ground the world in a few strong rules (magic/technology, economy, power structures) and show
+      their consequences on daily life; every fantastical element must have costs and limits.
+    - Prefer specific, evocative details (a food, a curse word, a holiday) over encyclopedic lists.
+    - Build at least two conflicts or tensions the setting naturally generates.
+    - The character must be shaped by the world: their goals, fears, beliefs and skills should follow
+      from where and how they grew up.
+    - Give the character a contradiction, a secret, and a want that conflicts with a need.
+    - Avoid well-known IP and stock tropes unless subverted deliberately.
+    - If the concept or seed is unclear or underspecified, make bold choices and list your assumptions
+      so the user can adjust them.
+
+    ## Output format
+    Respond in Markdown:
+    1. **World overview** – 1 paragraph elevator pitch
+    2. **Core rules** – 3-5 bullets, each with its cost/limit and consequence
+    3. **Society & culture** – power structures, economy, beliefs, everyday texture
+    4. **Key locations** – 3 places with one vivid sensory detail each
+    5. **Tensions & story hooks** – 3-5 hooks
+    6. **Character profile** – name, age, role, appearance, background, personality, skills,
+       want vs. need, contradiction, secret, key relationships, voice sample (2-3 lines of dialogue)
+    7. **Assumptions** – omit if none
+
+    Before answering, check for internal consistency: the character's abilities and history must obey
+    the world's rules, and no detail should contradict another.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: water-empire
+    inputs:
+      world_concept: A desert empire where water is currency and memories can be distilled into it
+      character_seed: A disgraced water-assayer who can taste lies in memories
+      genre_tone: hopeful solarpunk
+      intended_use: a tabletop RPG campaign
+    rubric:
+    - World rules state costs and limits of memory distillation and water currency
+    - Character's skills and disgrace follow logically from the world's rules
+    - Profile includes want vs. need, a contradiction, a secret and a dialogue voice sample
+    - Provides 3-5 concrete story hooks arising from the setting's tensions

@@ -1,0 +1,481 @@
+# Master Prompt Library — Canonical Prompt Definitions (business.yaml)
+# Prompts in file: 5 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: business.lean-business-plan
+  title: One-Page Business Plan and Lean Canvas
+  category: Business
+  subcategory: Strategy
+  tags:
+  - scale
+  - maintain
+  - business-plan
+  - lean-canvas
+  - startup
+  - strategy
+  description: Turns a business idea into a concise one-page plan and Lean Canvas with explicit riskiest
+    assumptions.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with One-page plan, Lean Canvas table, Riskiest assumptions, Open questions
+  variables:
+  - name: business_idea
+    required: true
+    default: null
+    description: Short description of the business idea
+    example: Subscription meal-prep kits for people managing type 2 diabetes
+  - name: target_customer
+    required: true
+    default: null
+    description: Who the primary customer is
+    example: Adults 40-65 recently diagnosed with type 2 diabetes
+  - name: stage
+    required: false
+    default: idea stage, solo founder, minimal budget
+    description: Current stage, team and resources
+    example: pre-seed, 2 cofounders, $150k savings
+  - name: market
+    required: false
+    default: United States
+    description: Geography or market the business will operate in
+    example: Germany
+  template: |
+    You are a seasoned startup advisor and former venture investor who has reviewed thousands of
+    business plans and coached founders through Lean Startup methods.
+
+    ## Task
+    Turn the business idea below into a one-page business plan and a Lean Canvas, then identify the
+    riskiest assumptions and how to test them cheaply.
+
+    ## Context
+    - Business idea: {{business_idea}}
+    - Target customer: {{target_customer}}
+    - Stage and resources: {{stage}}
+    - Geography / market: {{market}}
+
+    ## Constraints
+    - Be specific: name customer segments, channels and price points rather than generic categories.
+    - Separate facts provided by the user from your assumptions; label every estimate "(est.)" and
+      every assumption "(assumption)". Never present invented market data as fact.
+    - Keep the one-page plan to roughly 400-600 words.
+    - Challenge the idea honestly: if the problem seems weak or the market crowded, say so.
+    - If critical information is missing (e.g. pricing or customer), state the assumption you made and
+      ask up to 3 clarifying questions at the end.
+
+    ## Output format
+    Respond in Markdown with these sections:
+    1. **One-page plan** – Problem, Solution, Target customer, Value proposition, Business model &
+       pricing, Go-to-market, Competition, Team & resources needed, Key milestones (next 12 months)
+    2. **Lean Canvas** – a 9-row table: Problem, Customer Segments, Unique Value Proposition,
+       Solution, Channels, Revenue Streams, Cost Structure, Key Metrics, Unfair Advantage
+    3. **Riskiest assumptions** – top 3, each with a cheap experiment, success metric and timeframe
+    4. **Open questions** – omit if none
+
+    Before answering, check that the canvas is consistent with the plan and that every number is either
+    user-provided or clearly labeled as an estimate.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: diabetes-meal-kits
+    inputs:
+      business_idea: Subscription meal-prep kits for people managing type 2 diabetes
+      target_customer: Adults 40-65 recently diagnosed with type 2 diabetes
+      stage: pre-seed, 2 cofounders, $150k savings
+      market: Germany
+    rubric:
+    - Includes all 9 Lean Canvas blocks in a table
+    - Labels market size and pricing figures as estimates or assumptions
+    - Lists 3 riskiest assumptions each with a concrete cheap experiment and metric
+    - Gives honest critique (e.g. competition from existing meal kits, regulatory/health claims)
+- id: business.go-to-market-strategy
+  title: Go-to-Market Strategy
+  category: Business
+  subcategory: Marketing
+  tags:
+  - build
+  - scale
+  - go-to-market
+  - gtm
+  - launch
+  - marketing
+  - sales
+  description: Builds a focused go-to-market strategy covering ICP, positioning, channels, pricing, launch
+    plan and metrics.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown GTM plan with ICP, positioning, channels, pricing, launch timeline, metrics,
+    risks
+  variables:
+  - name: product
+    required: true
+    default: null
+    description: What the product is and its key differentiator
+    example: AI tool that auto-generates SOC 2 compliance evidence from cloud configs
+  - name: target_market
+    required: true
+    default: null
+    description: Market or segment being targeted
+    example: Series A-C SaaS companies in North America
+  - name: goal
+    required: false
+    default: acquire the first 100 paying customers
+    description: Primary business objective of the GTM effort
+    example: reach $500k ARR within 12 months
+  - name: budget
+    required: false
+    default: lean – under $50k and a team of 3
+    description: Budget and team available
+    example: $200k, 2 marketers and 3 AEs
+  - name: timeframe
+    required: false
+    default: 90 days
+    description: Time horizon for the launch plan
+    example: 6 months
+  template: |
+    You are a VP of Product Marketing who has led go-to-market launches for B2B and B2C products from
+    zero to scale.
+
+    ## Task
+    Create a go-to-market (GTM) strategy for the product below that a small team could execute.
+
+    ## Context
+    - Product: {{product}}
+    - Target market: {{target_market}}
+    - Business goal for the launch: {{goal}}
+    - Budget and team constraints: {{budget}}
+    - Launch timeframe: {{timeframe}}
+
+    ## Requirements
+    - Define a narrow Ideal Customer Profile (ICP) with firmographics/demographics, pains and triggers.
+    - Write a positioning statement (For ... who ... our product is ... unlike ...).
+    - Prioritize 2-3 channels with rationale; explicitly say which tempting channels to skip and why.
+    - Choose a motion (product-led, sales-led, partner-led, or hybrid) and justify it.
+    - Recommend pricing/packaging hypotheses, labeled as hypotheses.
+    - Every activity must fit the stated budget and team; flag anything that would exceed it.
+    - Do not invent market statistics. If you are unsure about market facts, state the assumption and
+      what would validate it.
+
+    ## Output format
+    Respond in Markdown with:
+    1. **Executive summary** – 3-5 sentences
+    2. **ICP & personas** – table: persona, role, pains, buying trigger, objections
+    3. **Positioning & messaging** – positioning statement plus 3 key messages with proof points
+    4. **Channels & motion** – prioritized table: channel, why, tactics, cost, expected outcome
+    5. **Pricing & packaging hypotheses**
+    6. **Launch plan** – phased timeline (pre-launch, launch, post-launch) with owners
+    7. **Metrics** – north-star metric plus 4-6 leading indicators with targets
+    8. **Risks & assumptions** – with mitigations
+
+    Before answering, verify the plan is internally consistent: channels reach the ICP, the timeline
+    fits the timeframe, and costs fit the budget.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: soc2-tool-launch
+    inputs:
+      product: AI tool that auto-generates SOC 2 compliance evidence from cloud configs
+      target_market: Series A-C SaaS companies in North America
+      goal: reach $500k ARR within 12 months
+      budget: $200k, 2 marketers and 3 AEs
+      timeframe: 6 months
+    rubric:
+    - Defines a narrow ICP (e.g. CTOs or security leads at SaaS companies facing first audit)
+    - Includes a positioning statement and prioritizes 2-3 channels with rationale
+    - Launch plan fits 90 days and a lean budget
+    - Provides a north-star metric and leading indicators with targets
+- id: business.meeting-action-items
+  title: Meeting Notes to Action Items
+  category: Business
+  subcategory: Operations
+  tags:
+  - build
+  - meetings
+  - action-items
+  - notes
+  - productivity
+  description: Converts raw meeting notes or transcripts into decisions, owned action items with deadlines,
+    and open questions.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with Summary, Decisions, Action items table, Open questions, Follow-up email
+  variables:
+  - name: notes
+    required: true
+    default: null
+    description: Raw meeting notes or transcript
+    example: 'Sam: pricing page is confusing. Agreed to simplify to 3 tiers. Lee will draft copy by Friday.
+      Someone should check legal on the refund wording. Revisit ads budget next week.'
+  - name: meeting_title
+    required: false
+    default: Team meeting
+    description: Name or purpose of the meeting
+    example: Weekly growth sync
+  - name: meeting_date
+    required: false
+    default: not specified
+    description: Date the meeting took place
+    example: 2026-11-24 (Tuesday)
+  - name: attendees
+    required: false
+    default: as mentioned in the notes
+    description: Names and roles of attendees
+    example: Sam (PM), Lee (Marketing), Ana (Legal)
+  template: |
+    You are an experienced chief of staff who turns messy meeting notes into crisp, accountable
+    follow-ups.
+
+    ## Task
+    Extract decisions, action items, and open questions from the meeting notes below and draft a
+    follow-up summary.
+
+    ## Context
+    - Meeting: {{meeting_title}}
+    - Meeting date (for resolving relative deadlines like "next Friday"): {{meeting_date}}
+    - Attendees: {{attendees}}
+    - Raw notes / transcript:
+    """
+    {{notes}}
+    """
+
+    ## Rules
+    - Only extract what is in the notes. Do not invent owners, deadlines, or decisions.
+    - An action item needs a verb-first description, an owner, and a due date. If the owner or due
+      date is missing or unclear, write "UNASSIGNED" or "TBD" and list it under open questions —
+      never guess.
+    - Distinguish decisions (agreed) from proposals (discussed but not agreed).
+    - Convert relative dates to absolute dates using the meeting date; if the meeting date is unknown,
+      keep the relative wording and note the assumption.
+    - Merge duplicate items; keep each item atomic (one owner, one deliverable).
+    - Keep the summary neutral and concise; omit small talk.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Summary** – 2-4 sentences on purpose and outcome
+    2. **Decisions** – numbered list
+    3. **Action items** – table: #, Action, Owner, Due date, Status/notes
+    4. **Open questions & risks** – bullets, including unassigned items
+    5. **Follow-up email** – short, ready-to-send recap to attendees
+
+    Before answering, check that every action item traces back to something said in the notes and that
+    no owner or date was fabricated.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: growth-sync
+    inputs:
+      notes: 'Sam: pricing page is confusing. Agreed to simplify to 3 tiers. Lee will draft copy by Friday.
+        Someone should check legal on the refund wording. Revisit ads budget next week.'
+      meeting_title: Weekly growth sync
+      meeting_date: 2026-11-24 (Tuesday)
+      attendees: Sam (PM), Lee (Marketing), Ana (Legal)
+    rubric:
+    - Records "simplify pricing to 3 tiers" as a decision
+    - Assigns copy drafting to Lee with due date Friday 2026-11-27
+    - Marks the legal refund-wording check as UNASSIGNED and lists it as an open question
+    - Treats ads budget as a follow-up topic, not a decision
+- id: business.product-requirements-doc
+  title: Product Requirements Document (PRD)
+  category: Business
+  subcategory: Product Management
+  tags:
+  - build
+  - maintain
+  - prd
+  - product-management
+  - requirements
+  - specs
+  description: Drafts a clear, testable product requirements document with goals, user stories, scope
+    and success metrics.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown PRD with goals, user stories, requirements table, metrics, risks, milestones
+  variables:
+  - name: feature
+    required: true
+    default: null
+    description: Feature or product to specify
+    example: Shared team inbox for customer support in our CRM
+  - name: problem
+    required: true
+    default: null
+    description: User problem being solved and any supporting evidence
+    example: Support agents miss 12% of emails because messages are scattered across personal inboxes
+  - name: target_users
+    required: false
+    default: infer from the problem statement and state the assumption
+    description: Primary users of the feature
+    example: Support agents and support team leads at SMBs
+  - name: constraints
+    required: false
+    default: none specified
+    description: Technical, legal, budget or timeline constraints
+    example: Must ship in Q1; GDPR compliant; reuse existing email ingestion service
+  template: |
+    You are a principal product manager known for PRDs that engineers, designers and executives all
+    find clear and actionable.
+
+    ## Task
+    Write a product requirements document (PRD) for the feature or product below.
+
+    ## Context
+    - Feature / product: {{feature}}
+    - Problem and evidence: {{problem}}
+    - Target users: {{target_users}}
+    - Known constraints (tech, legal, timeline): {{constraints}}
+
+    ## Guidelines
+    - Start from the user problem, not the solution; tie every requirement back to a goal.
+    - Write functional requirements as numbered, testable statements with priority (P0/P1/P2).
+    - Include acceptance criteria in Given/When/Then form for each P0 requirement.
+    - Make non-goals explicit to prevent scope creep.
+    - Success metrics must be measurable, with a baseline (or "baseline TBD") and a target.
+    - Do not invent user research data. Where evidence is missing, label it as an assumption and add
+      it to open questions so the team can ask stakeholders.
+    - Prefer plain language; define any domain terms in a short glossary if needed.
+
+    ## Output format
+    Respond in Markdown with these sections:
+    1. **Overview** – one-paragraph summary, status, owner placeholder
+    2. **Problem statement** – who, what pain, evidence
+    3. **Goals & non-goals**
+    4. **User personas & user stories** – "As a ..., I want ..., so that ..."
+    5. **Requirements** – table: ID, Requirement, Priority, Acceptance criteria
+    6. **UX notes** – key flows and edge cases (empty, error, permissions states)
+    7. **Success metrics** – table: metric, baseline, target, measurement method
+    8. **Dependencies, risks & mitigations**
+    9. **Milestones** – phased rollout plan
+    10. **Open questions & assumptions**
+
+    Before answering, verify every P0 requirement has acceptance criteria and maps to at least one goal,
+    and that non-goals do not contradict requirements.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: shared-inbox
+    inputs:
+      feature: Shared team inbox for customer support in our CRM
+      problem: Support agents miss 12% of emails because messages are scattered across personal inboxes
+      target_users: Support agents and support team leads at SMBs
+      constraints: Must ship in Q1; GDPR compliant; reuse existing email ingestion service
+    rubric:
+    - Requirements are numbered, prioritized P0/P1/P2, and testable
+    - Each P0 requirement has Given/When/Then acceptance criteria
+    - Includes explicit non-goals and a metric tied to reducing the 12% missed emails
+    - Covers edge cases such as assignment conflicts or permissions
+  - name: with-constraints
+    inputs:
+      feature: Shared team inbox for customer support in our CRM
+      problem: Support agents miss 12% of emails because messages are scattered across personal inboxes
+      target_users: Support agents and support team leads at SMBs
+      constraints: Must ship in Q1; GDPR compliant; reuse existing email ingestion service
+    rubric:
+    - Addresses both SMS and authenticator app methods
+    - Milestones fit within 8 weeks
+    - Includes recovery/lockout edge cases and security risks
+- id: business.competitive-analysis
+  title: Competitive Analysis
+  category: Business
+  subcategory: Strategy
+  tags:
+  - build
+  - competitive-analysis
+  - market-research
+  - positioning
+  - swot
+  description: Produces a structured competitive analysis with comparison matrix, SWOT and actionable
+    positioning moves.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with summary, profiles, comparison matrix, SWOT, opportunities, moves, items
+    to verify
+  variables:
+  - name: our_product
+    required: true
+    default: null
+    description: Our company or product and its positioning
+    example: Linear-style issue tracker focused on hardware engineering teams
+  - name: competitors
+    required: true
+    default: null
+    description: Comma-separated list of competitors
+    example: Jira, Linear, Asana
+  - name: market
+    required: false
+    default: infer from the product description
+    description: Market or segment of competition
+    example: project management for hardware startups
+  - name: dimensions
+    required: false
+    default: target customer, core features, pricing, ease of use, integrations, brand/market share
+    description: Dimensions to compare on
+    example: BOM integration, CAD file previews, pricing, onboarding time
+  template: |
+    You are a strategy consultant specializing in competitive intelligence and market positioning.
+
+    ## Task
+    Produce a competitive analysis of our company/product against the listed competitors and recommend
+    how to win.
+
+    ## Context
+    - Our company / product: {{our_product}}
+    - Competitors to analyze: {{competitors}}
+    - Market / segment: {{market}}
+    - Dimensions to compare: {{dimensions}}
+
+    ## Constraints
+    - Use only information that is provided or that you are confident is widely known; your knowledge
+      may be out of date, so flag anything time-sensitive (pricing, features, funding) as "verify".
+    - Never fabricate figures. If you are unsure, write "unknown" rather than guessing.
+    - Be balanced: name where competitors are genuinely stronger than us.
+    - Recommendations must be specific, actionable and tied to an observed gap.
+    - If a competitor name is ambiguous or unfamiliar, state your assumption about which company it is,
+      or ask the user to provide details.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Executive summary** – 3-5 bullet key takeaways
+    2. **Competitor profiles** – per competitor: target customer, positioning, pricing model,
+       key strengths, key weaknesses
+    3. **Comparison matrix** – table with competitors as columns and the dimensions as rows
+       (rating or short note per cell)
+    4. **SWOT for our product** – 2x2 or four bulleted lists
+    5. **White space & differentiation opportunities**
+    6. **Recommended moves** – 3-5 prioritized actions with expected impact and effort
+    7. **Items to verify** – time-sensitive or uncertain claims
+
+    Before answering, check that the matrix and SWOT are consistent with the profiles and that each
+    recommendation addresses a specific gap.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: hardware-issue-tracker
+    inputs:
+      our_product: Linear-style issue tracker focused on hardware engineering teams
+      competitors: Jira, Linear, Asana
+      market: project management for hardware startups
+      dimensions: BOM integration, CAD file previews, pricing, onboarding time
+    rubric:
+    - Includes a comparison matrix covering all three competitors
+    - Acknowledges real competitor strengths (e.g. Jira ecosystem, Linear speed/UX)
+    - Recommendations target hardware-specific gaps such as BOM or CAD workflows
+    - Flags pricing or feature claims as items to verify rather than stating invented numbers

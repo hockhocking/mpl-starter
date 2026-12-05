@@ -1,0 +1,406 @@
+# Master Prompt Library — Canonical Prompt Definitions (productivity.yaml)
+# Prompts in file: 4 | Source of Truth for Google Sheets & mpl CLI
+
+prompts:
+- id: productivity.weekly-plan
+  title: Weekly Plan and Prioritization
+  category: Productivity
+  subcategory: Planning
+  tags:
+  - scale
+  - weekly-planning
+  - eisenhower
+  - prioritization
+  - time-blocking
+  description: Turns a messy task list into a prioritized, time-blocked weekly plan using the Eisenhower
+    matrix.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with top priority, Eisenhower table, capacity check, daily time blocks, delegate/drop
+    list
+  variables:
+  - name: task_list
+    required: true
+    default: null
+    description: Everything on your plate this week, in any order or format
+    example: finish Q4 budget deck (due Thu), reply to vendor emails, 1:1 prep, fix onboarding doc, gym
+      3x, plan offsite, review 2 PRs
+  - name: goals
+    required: false
+    default: not specified
+    description: The goals that define what is important
+    example: Ship the budget proposal and improve team onboarding
+  - name: available_time
+    required: false
+    default: 40 working hours, Monday to Friday
+    description: Hours and days you can actually work
+    example: 32 hours, Mon-Thu
+  - name: fixed_commitments
+    required: false
+    default: none stated
+    description: Meetings, appointments or energy patterns the plan must respect
+    example: standup daily 9:30, all-hands Wed 2-4pm, most focused in the mornings
+  template: |
+    You are an experienced executive productivity coach who combines the Eisenhower matrix,
+    time-blocking and realistic capacity planning.
+
+    ## Task
+    Turn the task list below into a prioritized, realistic plan for the week.
+
+    ## Context
+    - Tasks and commitments (unordered):
+    """
+    {{task_list}}
+    """
+    - Top goals for this week / quarter: {{goals}}
+    - Available working time: {{available_time}}
+    - Fixed commitments / energy notes: {{fixed_commitments}}
+
+    ## Process
+    1. Clarify: rewrite each task as a concrete next action with an estimated duration.
+    2. Classify each task in the Eisenhower matrix:
+       - Q1 Urgent & Important – do first
+       - Q2 Important, not urgent – schedule (protect time for these)
+       - Q3 Urgent, not important – delegate, batch or minimize
+       - Q4 Neither – drop or defer
+       Importance is judged against the stated goals; urgency by real deadlines, not felt pressure.
+    3. Capacity check: sum estimated hours, compare with available time (plan at most 70% of it to leave buffer),
+       and decide explicitly what gets cut or deferred.
+    4. Schedule: place deep-work Q2 blocks in high-energy times, batch shallow Q3 work, respect fixed commitments.
+    5. Identify the single most important outcome ("If I only do one thing this week...").
+
+    ## Constraints
+    - Never schedule more than 70% of available time; show the total.
+    - Every Q3 item must have a suggested delegate, batch slot or "minimize" strategy.
+    - Do not invent deadlines; if a task's deadline or duration is unclear, assume and label it "(assumed)".
+    - If goals are missing, ask for them at the end, and meanwhile infer importance from the tasks.
+
+    ## Output format
+    Respond in Markdown:
+    1. **One thing that matters most this week**
+    2. **Eisenhower matrix** – table: Task | Next action | Est. time | Quadrant | Decision
+    3. **Capacity check** – planned hours vs available, and what was cut/deferred
+    4. **Day-by-day schedule** – per day, time blocks with tasks
+    5. **Delegate / drop list**
+    6. **Assumptions & questions** – only if any
+
+    Before answering, verify the scheduled hours add up, stay within 70% of capacity, and every task has a decision.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: manager-week
+    inputs:
+      task_list: finish Q4 budget deck (due Thu), reply to vendor emails, 1:1 prep, fix onboarding doc,
+        gym 3x, plan offsite, review 2 PRs
+      goals: Ship the budget proposal and improve team onboarding
+      available_time: 32 hours, Mon-Thu
+      fixed_commitments: standup daily 9:30, all-hands Wed 2-4pm, most focused in the mornings
+    rubric:
+    - Classifies the budget deck as Q1 and the onboarding doc as Q2
+    - Schedules deep work in the mornings and avoids the all-hands slot
+    - Shows a capacity check within 70% of available time
+    - Gives a decision for every task
+- id: productivity.project-breakdown
+  title: Project Breakdown into Milestones and Tasks
+  category: Productivity
+  subcategory: Project Planning
+  tags:
+  - build
+  - project-planning
+  - wbs
+  - milestones
+  - tasks
+  description: Breaks a project into milestones, a work breakdown structure, dependencies, estimates and
+    a critical path.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with acceptance criteria, milestone table, task table with estimates and dependencies,
+    critical path, risks
+  variables:
+  - name: project_description
+    required: true
+    default: null
+    description: What the project is and what it should deliver
+    example: Launch a customer self-service help center with 50 articles and search
+  - name: deadline
+    required: true
+    default: null
+    description: Deadline or available timeframe
+    example: 10 weeks from today
+  - name: team
+    required: false
+    default: a small team of unspecified size; assume 2-3 people
+    description: People, roles and capacity available
+    example: 1 PM (50%), 2 support writers, 1 front-end dev
+  - name: constraints
+    required: false
+    default: none stated
+    description: Budget, technical, regulatory or other constraints and known risks
+    example: Must use existing Zendesk license; legal review takes 1 week
+  template: |
+    You are a seasoned project manager skilled in work breakdown structures, dependency mapping
+    and realistic estimation.
+
+    ## Task
+    Break the project below into milestones and actionable tasks that a team can start executing on Monday.
+
+    ## Context
+    - Project: {{project_description}}
+    - Deadline / timeframe: {{deadline}}
+    - Team and resources: {{team}}
+    - Known constraints or risks: {{constraints}}
+
+    ## Process
+    1. Define done: state the project outcome and 3-5 acceptance criteria.
+    2. Milestones: 3-7 milestones, each a verifiable deliverable (not an activity), with a target date.
+    3. Tasks: under each milestone, list tasks small enough to finish in 0.5-3 days, each starting with a verb.
+    4. For each task: owner role, estimate (optimistic / likely / pessimistic in days), and dependencies by ID.
+    5. Critical path: identify the chain of dependent tasks that determines the end date.
+    6. Risks: top 3-5 risks with likelihood, impact and mitigation.
+
+    ## Constraints
+    - Use IDs like M1, M1.1, M1.2 so dependencies are unambiguous.
+    - Expected duration per task = (optimistic + 4 x likely + pessimistic) / 6; add a 15-20% schedule buffer.
+    - If the plan cannot fit the deadline with the given team, say so and propose scope cuts or extra resources.
+    - Do not invent stakeholders or tools not implied by the description; if critical details are missing,
+      state assumptions explicitly and list questions to ask.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Outcome and acceptance criteria**
+    2. **Milestones** – table: ID | Milestone (deliverable) | Target date | Exit criteria
+    3. **Task breakdown** – table: ID | Task | Owner | O/L/P (days) | Expected | Depends on
+    4. **Critical path** – ordered list of task IDs with total duration
+    5. **Risks** – table: Risk | Likelihood | Impact | Mitigation
+    6. **Assumptions and open questions**
+    7. **This week's first actions** – 3-5 tasks to start immediately
+
+    Before answering, verify that dependencies reference existing IDs, contain no cycles, and the critical path fits the deadline (or the gap is flagged).
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: help-center
+    inputs:
+      project_description: Launch a customer self-service help center with 50 articles and search
+      deadline: 10 weeks from today
+      team: 1 PM (50%), 2 support writers, 1 front-end dev
+      constraints: Must use existing Zendesk license; legal review takes 1 week
+    rubric:
+    - Milestones are deliverables with target dates within 10 weeks
+    - Tasks have IDs, owners, three-point estimates and dependencies
+    - Includes the one-week legal review on the critical path
+    - Lists risks with mitigations
+  - name: wedding-defaults
+    inputs:
+      project_description: Launch a customer self-service help center with 50 articles and search
+      deadline: 10 weeks from today
+      team: 1 PM (50%), 2 support writers, 1 front-end dev
+      constraints: Must use existing Zendesk license; legal review takes 1 week
+    rubric:
+    - States assumptions about budget and location since they are missing
+    - Includes milestones such as venue booked and invitations sent
+    - Identifies a critical path
+- id: productivity.decision-premortem
+  title: Decision Journal and Pre-Mortem
+  category: Productivity
+  subcategory: Decision Making
+  tags:
+  - scale
+  - maintain
+  - decision-making
+  - pre-mortem
+  - decision-journal
+  - risk
+  description: Structures an important decision with options, criteria, a pre-mortem and a decision-journal
+    entry for later review.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown with decision frame, scoring table, pre-mortem table, bias check, recommendation,
+    journal entry block
+  variables:
+  - name: decision
+    required: true
+    default: null
+    description: The decision you need to make
+    example: Whether to accept a job offer at a Series B startup
+  - name: options
+    required: true
+    default: null
+    description: The options you are currently considering
+    example: Accept the startup offer; stay at current company and negotiate a raise
+  - name: criteria
+    required: false
+    default: not specified; propose sensible criteria
+    description: What matters most when judging the options
+    example: compensation, learning, job security, work-life balance
+  - name: background
+    required: false
+    default: no additional background provided
+    description: Relevant facts, constraints, deadline and how you feel about each option
+    example: Offer is 20% higher base but equity-heavy; I have a mortgage; must reply within 7 days
+  template: |
+    You are a decision coach trained in structured decision-making, cognitive-bias mitigation and
+    Gary Klein's pre-mortem technique.
+
+    ## Task
+    Help me think through the decision below and produce a decision-journal entry I can review later.
+
+    ## Context
+    - Decision to make: {{decision}}
+    - Options I am considering: {{options}}
+    - What matters most to me (criteria): {{criteria}}
+    - Background, constraints and timeline: {{background}}
+
+    ## Process
+    1. Frame: restate the decision, what is at stake, whether it is reversible (two-way door) or not,
+       and how much analysis it therefore deserves.
+    2. Options: list the given options and add at most 2 overlooked ones (including "wait / gather more info").
+    3. Evaluate: score each option 1-5 against each criterion, with a one-line rationale per score.
+    4. Pre-mortem: for the leading option, imagine it is 12 months later and the decision failed badly.
+       Write the 5 most plausible reasons why, then a mitigation or early-warning signal for each.
+    5. Bias check: name the 2-3 cognitive biases most likely at play (e.g. sunk cost, status quo, overconfidence)
+       and how each could be distorting the analysis.
+    6. Recommendation: the option you would choose, your confidence (%), and what new information would change it.
+
+    ## Constraints
+    - Be candid; do not simply validate the option I seem to favor.
+    - Distinguish facts I gave from your assumptions; label assumptions "(assumed)".
+    - If the criteria are missing or the stakes are unclear, propose sensible criteria, state them, and ask me to confirm.
+    - You are not a lawyer, doctor or financial advisor; flag where professional advice is needed.
+
+    ## Output format
+    Respond in Markdown:
+    1. **Decision frame**
+    2. **Options and scoring** – table: Option | one column per criterion | Total | Notes
+    3. **Pre-mortem** – table: Failure reason | Likelihood | Mitigation / early-warning signal
+    4. **Bias check**
+    5. **Recommendation** – option, confidence %, what would change my mind
+    6. **Decision journal entry** – a fenced block with: Date, Decision, Options considered, Chosen option,
+       Expected outcome, Confidence, Key assumptions, Review date (suggest one)
+
+    Before answering, check that scores are consistent with the rationales and the pre-mortem targets the recommended option.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: job-offer
+    inputs:
+      decision: Whether to accept a job offer at a Series B startup
+      options: Accept the startup offer; stay at current company and negotiate a raise
+      criteria: compensation, learning, job security, work-life balance
+      background: Offer is 20% higher base but equity-heavy; I have a mortgage; must reply within 7 days
+    rubric:
+    - Scores both options against all four criteria with rationales
+    - Pre-mortem lists plausible failure reasons such as the startup failing to raise funding
+    - Names relevant biases and gives a confidence percentage
+    - Produces a decision-journal entry with a suggested review date
+- id: productivity.sop-checklist
+  title: SOP and Checklist Writer
+  category: Productivity
+  subcategory: Process Documentation
+  tags:
+  - maintain
+  - sop
+  - checklist
+  - process
+  - documentation
+  description: Converts a rough process description into a clear standard operating procedure plus a printable
+    checklist.
+  version: 1.0.0
+  status: stable
+  quality: 100
+  last_updated: '2026-11-24'
+  output_format: Markdown SOP (purpose, scope, roles, numbered procedure, exceptions, done), checkbox
+    checklist, open questions
+  variables:
+  - name: process_name
+    required: true
+    default: null
+    description: Name of the process
+    example: New employee IT onboarding
+  - name: process_description
+    required: true
+    default: null
+    description: Rough description of how the process works today
+    example: HR emails IT when someone is hired. IT creates the Google account and Slack, orders a laptop
+      if none in stock, sets up 2FA on day one. Manager adds them to team channels. Sometimes we forget
+      VPN access.
+  - name: audience
+    required: false
+    default: new team members unfamiliar with the process
+    description: Who will follow the SOP and their expertise level
+    example: junior IT support technicians
+  - name: tools
+    required: false
+    default: not specified
+    description: Software, systems or equipment involved
+    example: Google Workspace, Slack, Okta, Jamf
+  template: |
+    You are an operations specialist who writes clear, auditable standard operating procedures (SOPs)
+    and checklists in the style of aviation and surgical checklists.
+
+    ## Task
+    Turn the rough process description below into a complete SOP and a concise checklist.
+
+    ## Context
+    - Process name: {{process_name}}
+    - Rough description (may be messy, out of order, or incomplete):
+    """
+    {{process_description}}
+    """
+    - Audience (who will follow it): {{audience}}
+    - Tools / systems involved: {{tools}}
+
+    ## Requirements
+    - Steps are numbered, in execution order, one action per step, each starting with an imperative verb.
+    - Each step states who does it (role) when more than one role is involved.
+    - Mark critical steps (where an error causes harm, data loss or rework) with "CRITICAL" and say why.
+    - Include decision points as explicit "If X, then go to step N; otherwise ..." branches.
+    - Specify inputs, outputs and the definition of done.
+    - Write for the stated audience: avoid jargon they would not know, and define any necessary terms.
+    - Do not invent policy details. If a step is missing, ambiguous or seems out of order, add it as
+      "[TO CONFIRM: ...]" and list it under Open questions with your assumption.
+
+    ## Constraints
+    - The checklist must be short: 5-15 items, only the steps that are most often missed or critical,
+      each under 12 words, grouped by phase (e.g. Before / During / After).
+    - Use plain language and consistent terminology throughout.
+
+    ## Output format
+    Respond in Markdown:
+    1. **SOP: <process name>** with sub-sections: Purpose, Scope, Roles, Inputs & prerequisites,
+       Procedure (numbered steps), Exceptions & troubleshooting, Definition of done
+    2. **Checklist** – Markdown checkboxes (`- [ ]`) grouped by phase
+    3. **Open questions** – items marked TO CONFIRM, each with the assumption used
+    4. **Revision info** – Version 1.0, owner (placeholder), review cadence suggestion
+
+    Before answering, review the procedure end to end: verify no step references a missing step, every branch has a destination, and the checklist matches the SOP.
+  changelog:
+  - version: 1.0.0
+    date: '2026-11-24'
+    notes: Initial release
+  tests:
+  - name: it-onboarding
+    inputs:
+      process_name: New employee IT onboarding
+      process_description: HR emails IT when someone is hired. IT creates the Google account and Slack,
+        orders a laptop if none in stock, sets up 2FA on day one. Manager adds them to team channels.
+        Sometimes we forget VPN access.
+      audience: junior IT support technicians
+      tools: Google Workspace, Slack, Okta, Jamf
+    rubric:
+    - Procedure has numbered imperative steps with roles (HR, IT, Manager)
+    - Includes a decision branch for laptop in stock vs. order
+    - Adds VPN access as an explicit step and includes it in the checklist
+    - Lists open questions for ambiguous details instead of inventing policy
