@@ -46,7 +46,7 @@ Every prompt in `library/prompts/*.yaml` is scored `0–100` (10 pts per dimensi
 
 - **[ejesse.com](https://www.ejesse.com)** — AI Architecture, Guides & Ecosystem Hub
 - **HustleHack Pro** — 138-Card CO-STAR Strategy Deck & Stack Synergy Engine
-- **juicedUP Enterprise** — 379+ Production Zero-Trust System Directives, B2B Automation & Multi-Agent Orchestration
+- **juicedUP Enterprise** — Production Zero-Trust System Directives, B2B Automation & Multi-Agent Orchestration
 
 ## License
 

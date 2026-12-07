@@ -1,4 +1,4 @@
-"""Bidirectional Google Sheets sync (`pull` & `publish` with drift guard), manifest export, and public open-core bundler."""
+"""Bidirectional Google Sheets sync (`pull` & `publish` with drift guard) and manifest export."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 from typing import Any
 
+from mpl import __version__
 from mpl.evaluator import evaluate_prompts, save_eval_outcomes
 from mpl.linter import lint_prompt
 from mpl.models import (
@@ -51,10 +52,26 @@ class ProprietaryLeakError(RuntimeError):
     """Raised if proprietary markers are detected while building a public bundle."""
 
 
+def _normalize_sheet_scalar(val: str | None) -> str:
+    """Normalize plain decimal strings coerced by Google Sheets (`'4.50'` -> `'4.5'`)."""
+    if val is None:
+        return ""
+    s = str(val)
+    stripped = s.strip()
+    if stripped and stripped.count(".") == 1:
+        left, right = stripped.lstrip("+-").split(".", 1)
+        if left.isdigit() and right.isdigit():
+            norm = stripped.rstrip("0").rstrip(".")
+            return norm if norm not in ("", "+", "-") else "0"
+    return s
+
+
 def compute_sheet_digest(library_rows: list[list[str]], variable_rows: list[list[str]]) -> str:
     """Compute canonical SHA-256 digest of `Library` and `Variables` sheet rows."""
+    norm_lib = [[_normalize_sheet_scalar(c) for c in row] for row in library_rows]
+    norm_var = [[_normalize_sheet_scalar(c) for c in row] for row in variable_rows]
     payload = json.dumps(
-        {"library": library_rows, "variables": variable_rows},
+        {"library": norm_lib, "variables": norm_var},
         ensure_ascii=False,
         sort_keys=True,
     )
@@ -92,15 +109,6 @@ def save_sync_state(state: dict[str, Any], repo_root: Path | None = None) -> Non
     state_file = root / "library" / "state" / "sync_state.json"
     state_file.parent.mkdir(parents=True, exist_ok=True)
     state_file.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-
-
-def _require_spreadsheet_id(spreadsheet_id: str | None, state: dict[str, Any]) -> str:
-    resolved = (spreadsheet_id or state.get("spreadsheet_id") or DEFAULT_SPREADSHEET_ID).strip()
-    if not resolved:
-        raise ValueError(
-            "No Google Spreadsheet ID configured. Pass `--spreadsheet-id <ID>` or set `MPL_SPREADSHEET_ID`."
-        )
-    return resolved
 
 
 def build_sheet_tables(
@@ -219,11 +227,7 @@ def pull_from_sheets(
     """
     root = repo_root or default_repo_root()
     state = load_sync_state(root)
-    target_sheet = (
-        spreadsheet_id or state.get("spreadsheet_id") or "override-sheet"
-        if sheet_data_override is not None
-        else _require_spreadsheet_id(spreadsheet_id, state)
-    )
+    target_sheet = spreadsheet_id or state.get("spreadsheet_id") or DEFAULT_SPREADSHEET_ID
 
     if sheet_data_override is not None:
         lib_rows, var_rows = sheet_data_override
@@ -282,6 +286,15 @@ def pull_from_sheets(
         new_vars = vars_by_pid.get(pid, [])
         src = source_file.strip() or "synced_sheet.yaml"
 
+        def _norm_var_dict(v: VariableSpec) -> dict[str, Any]:
+            return {
+                "name": v.name,
+                "required": bool(v.required),
+                "default": _normalize_sheet_scalar(v.default),
+                "description": v.description,
+                "example": _normalize_sheet_scalar(v.example),
+            }
+
         if pid in by_id:
             cur = by_id[pid]
             changed = (
@@ -293,7 +306,7 @@ def pull_from_sheets(
                 or cur.template != template
                 or cur.output_format != output_format
                 or cur.status != status
-                or [v.to_dict() for v in cur.variables] != [v.to_dict() for v in new_vars]
+                or [_norm_var_dict(v) for v in cur.variables] != [_norm_var_dict(v) for v in new_vars]
             )
             if changed:
                 bumped = bump_patch_version(cur.version)
@@ -377,11 +390,7 @@ def publish_to_sheets(
     """Publish local YAML prompts to Google Sheets, enforcing the un-pulled edit drift guard."""
     root = repo_root or default_repo_root()
     state = load_sync_state(root)
-    target_sheet = (
-        spreadsheet_id or state.get("spreadsheet_id") or "override-sheet"
-        if remote_data_override is not None
-        else _require_spreadsheet_id(spreadsheet_id, state)
-    )
+    target_sheet = spreadsheet_id or state.get("spreadsheet_id") or DEFAULT_SPREADSHEET_ID
 
     if remote_data_override is not None:
         remote_lib, remote_var = remote_data_override
@@ -497,7 +506,7 @@ def export_manifests(repo_root: Path | None = None, *, include_cms: bool = True)
     avg_score = round(sum(scores) / len(scores), 1) if scores else 100.0
 
     manifest = {
-        "version": "2026.11.29-CANON-SYNC",
+        "version": f"{__version__}-CANON-SYNC",
         "export_timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "catalog_status": "VERIFIED_LOCKED_CANON_100" if avg_score == 100.0 else "ACTIVE",
         "total_prompts": len(prompts),
@@ -541,6 +550,146 @@ def select_public_starter_prompts(prompts: list[PromptDefinition]) -> list[Promp
     return selected
 
 
+_PUBLIC_CLI_TEMPLATE = '''"""Command-line interface (`mpl` / `python -m mpl`) for mpl-starter."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+
+from mpl.evaluator import evaluate_prompts, save_eval_outcomes
+from mpl.linter import lint_library, lint_prompt
+from mpl.models import default_repo_root, load_library
+from mpl.renderer import MissingVariableError, render_prompt
+from mpl.sheets_sync import export_manifests
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="mpl", description="AI Prompt Linter, Renderer & Evaluator CLI.")
+    parser.add_argument("--repo-root", type=Path, default=None, help="Path to repository root.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_check = sub.add_parser("check", help="Lint all YAML prompts and verify placeholder parity.")
+    p_check.add_argument("--strict", action="store_true", help="Fail on warnings as well as errors.")
+    p_check.add_argument("--min-score", type=int, default=80, help="Minimum passing quality score.")
+    p_check.add_argument("--json", action="store_true", help="Output JSON report.")
+
+    p_list = sub.add_parser("list", help="List prompts with optional category/status/tag filters.")
+    p_list.add_argument("--category")
+    p_list.add_argument("--status")
+    p_list.add_argument("--tag")
+    p_list.add_argument("--limit", type=int, default=50)
+
+    p_search = sub.add_parser("search", help="Keyword search across prompt IDs, titles, tags, and descriptions.")
+    p_search.add_argument("query")
+    p_search.add_argument("--category")
+    p_search.add_argument("--status")
+    p_search.add_argument("--limit", type=int, default=50)
+
+    p_show = sub.add_parser("show", help="Display metadata and template for a prompt ID.")
+    p_show.add_argument("prompt_id")
+
+    p_render = sub.add_parser("render", help="Render a prompt template with -v KEY=VALUE arguments.")
+    p_render.add_argument("prompt_id")
+    p_render.add_argument("-v", "--var", action="append")
+    p_render.add_argument("--non-strict", action="store_true")
+
+    p_eval = sub.add_parser("eval", help="Run automated test cases (offline assertions or --judge).")
+    p_eval.add_argument("--prompt-id")
+    p_eval.add_argument("--judge", action="store_true")
+    p_eval.add_argument("--save", action="store_true")
+
+    sub.add_parser("export", help="Regenerate JSON prompt manifest.")
+    sub.add_parser("stats", help="Display prompt category statistics.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    root = args.repo_root or default_repo_root()
+    prompts = load_library(root / "library" / "prompts")
+
+    if args.command == "check":
+        reports, gerrs = lint_library(prompts)
+        avg = round(sum(r.score for r in reports) / len(reports), 1) if reports else 0.0
+        errs = [r for r in reports if not r.ok]
+        warns = [r for r in reports if r.warnings]
+        if args.json:
+            print(json.dumps({"total_prompts": len(reports), "avg_score": avg, "errors": len(errs) + len(gerrs)}))
+        else:
+            print(f"Checked {len(reports)} prompts | Avg quality: {avg}/100 | Errors: {len(errs) + len(gerrs)} | Prompts with warnings: {len(warns)}")
+        if gerrs or errs or any(r.score < args.min_score for r in reports) or (args.strict and warns):
+            return 1
+        return 0
+
+    if args.command == "list":
+        filtered = [
+            p for p in prompts
+            if (not args.category or p.category.lower() == args.category.lower())
+            and (not args.status or p.status.lower() == args.status.lower())
+            and (not args.tag or args.tag.lower() in [t.lower() for t in p.tags])
+        ]
+        for p in filtered[: args.limit]:
+            print(f"{p.id:38s} | {p.category:12s} | {p.title}")
+        return 0
+
+    if args.command == "search":
+        terms = [t.lower() for t in args.query.split() if t.strip()]
+        matches = [
+            p for p in prompts
+            if all(t in " ".join([p.id, p.title, p.category, p.subcategory, " ".join(p.tags), p.description]).lower() for t in terms)
+        ]
+        for p in matches[: args.limit]:
+            print(f"{p.id:38s} | {p.category:12s} | {p.title}")
+        return 0
+
+    if args.command == "show":
+        by_id = {p.id: p for p in prompts}
+        if args.prompt_id not in by_id:
+            return 1
+        p = by_id[args.prompt_id]
+        print(f"ID: {p.id}\\nTitle: {p.title}\\nCategory: {p.category} / {p.subcategory}\\nVariables: {p.variables_summary}\\n\\n{p.template}")
+        return 0
+
+    if args.command == "render":
+        by_id = {p.id: p for p in prompts}
+        if args.prompt_id not in by_id:
+            return 1
+        vals = dict(pair.split("=", 1) for pair in (args.var or []) if "=" in pair)
+        try:
+            print(render_prompt(by_id[args.prompt_id], vals, strict=not args.non_strict))
+        except MissingVariableError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        return 0
+
+    if args.command == "eval":
+        subset = [p for p in prompts if not args.prompt_id or p.id == args.prompt_id]
+        outcomes = evaluate_prompts(subset, use_judge=args.judge)
+        failed = [o for o in outcomes if o.result != "PASS"]
+        print(f"Executed {len(outcomes)} test case(s) across {len(subset)} prompt(s): {len(outcomes) - len(failed)} PASS, {len(failed)} FAIL")
+        if args.save:
+            save_eval_outcomes(outcomes, root / "exports" / "evals_latest.json")
+        return 1 if failed else 0
+
+    if args.command == "export":
+        export_manifests(repo_root=root, include_cms=False)
+        return 0
+
+    if args.command == "stats":
+        by_cat = Counter(p.category for p in prompts)
+        print(f"Total Prompts: {len(prompts)}")
+        for cat, cnt in sorted(by_cat.items(), key=lambda x: (-x[1], x[0])):
+            print(f"  {cat:15s}: {cnt}")
+        return 0
+
+    return 1
+'''
+
+
 def export_public_bundle(out_dir: Path, *, repo_root: Path | None = None) -> dict[str, Any]:
     """Build a standalone, MIT-licensed public starter repository (`mpl-starter`) with zero proprietary IP."""
     root = repo_root or default_repo_root()
@@ -562,36 +711,82 @@ def export_public_bundle(out_dir: Path, *, repo_root: Path | None = None) -> dic
         if PROPRIETARY_GUARD_RE.search(raw_text):
             raise ProprietaryLeakError(f"Proprietary marker detected in exported {fname}!")
 
-    # Copy `src/mpl/` CLI package cleanly (removing sheets_sync proprietary regex literal in public copy)
+    # Copy ONLY open-source core modules (never proprietary evolver/healer/labeler/scanner/skills)
     src_out = out_dir / "src" / "mpl"
     src_out.mkdir(parents=True, exist_ok=True)
-    for py_file in sorted((root / "src" / "mpl").glob("*.py")):
-        content = py_file.read_text(encoding="utf-8")
-        if py_file.name == "sheets_sync.py":
+    core_modules = {"__init__.py", "__main__.py", "models.py", "linter.py", "renderer.py", "evaluator.py", "sheets_sync.py"}
+    for mod_name in sorted(core_modules):
+        content = (root / "src" / "mpl" / mod_name).read_text(encoding="utf-8")
+        if mod_name == "sheets_sync.py":
             content = re.sub(
-                r'PROPRIETARY_GUARD_RE = re\.compile\(\s*.*?\n\)',
+                r"PROPRIETARY_GUARD_RE = re\.compile\(\s*.*?\n\)",
                 'PROPRIETARY_GUARD_RE = re.compile(r"(__proprietary_internal_only__)", re.IGNORECASE)',
                 content,
                 flags=re.DOTALL,
             )
-        (src_out / py_file.name).write_text(content, encoding="utf-8")
+        (src_out / mod_name).write_text(content, encoding="utf-8")
+    (src_out / "cli.py").write_text(_PUBLIC_CLI_TEMPLATE, encoding="utf-8")
 
-    # Copy `.gitignore` and `.github/workflows/ci.yml`
     if (root / ".gitignore").exists():
         shutil.copyfile(root / ".gitignore", out_dir / ".gitignore")
     ci_dir = out_dir / ".github" / "workflows"
     ci_dir.mkdir(parents=True, exist_ok=True)
-    if (root / ".github" / "workflows" / "ci.yml").exists():
-        shutil.copyfile(root / ".github" / "workflows" / "ci.yml", ci_dir / "ci.yml")
+    (ci_dir / "ci.yml").write_text(
+        "name: Prompt Library CI\n\n"
+        "on:\n"
+        "  push:\n"
+        "    branches: [main]\n"
+        "  pull_request:\n"
+        "    branches: [main]\n\n"
+        "jobs:\n"
+        "  lint-and-test:\n"
+        "    name: Lint Prompts & Run Test Suite\n"
+        "    runs-on: ubuntu-latest\n"
+        "    steps:\n"
+        "      - name: Checkout repository\n"
+        "        uses: actions/checkout@v4\n\n"
+        "      - name: Set up Python 3.12\n"
+        "        uses: actions/setup-python@v5\n"
+        "        with:\n"
+        '          python-version: "3.12"\n\n'
+        "      - name: Install package and test dependencies\n"
+        "        run: |\n"
+        "          python -m pip install --upgrade pip\n"
+        '          pip install -e ".[dev]"\n\n'
+        "      - name: Run Master Prompt Library Linter (strict)\n"
+        "        run: python -m mpl check --strict\n\n"
+        "      - name: Run Offline Deterministic Evaluation Suite\n"
+        "        run: python -m mpl eval\n\n"
+        "      - name: Run Pytest Unit & Integrity Suite\n"
+        "        run: pytest -v\n",
+        encoding="utf-8",
+    )
 
-    # Write public `pyproject.toml` (no private email leaked)
+    rel_dir = out_dir / ".release"
+    rel_dir.mkdir(parents=True, exist_ok=True)
+    (rel_dir / "current.json").write_text(
+        json.dumps(
+            {
+                "version": __version__,
+                "tag": f"v{__version__}",
+                "last_known_good_tag": "last-known-good",
+                "prompts": len(public_prompts),
+                "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "notes": f"Open-core sanitized starter bundle v{__version__} ({len(public_prompts)} prompts, 100/100 lint).",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
     (out_dir / "pyproject.toml").write_text(
         '[build-system]\n'
         'requires = ["setuptools>=68.0", "wheel"]\n'
         'build-backend = "setuptools.build_meta"\n\n'
         '[project]\n'
         'name = "mpl-starter"\n'
-        'version = "2026.12.0"\n'
+        f'version = "{__version__}"\n'
         'description = "Open-source AI prompt linter, renderer, and evaluation CLI (mpl) + 41 tested starter prompts."\n'
         'readme = "README.md"\n'
         'license = { text = "MIT" }\n'
@@ -615,7 +810,6 @@ def export_public_bundle(out_dir: Path, *, repo_root: Path | None = None) -> dic
         encoding="utf-8",
     )
 
-    # Write MIT LICENSE for public starter bundle
     (out_dir / "LICENSE").write_text(
         "MIT License\n\n"
         "Copyright (c) 2026 ejesse.com\n\n"
@@ -637,12 +831,10 @@ def export_public_bundle(out_dir: Path, *, repo_root: Path | None = None) -> dic
         encoding="utf-8",
     )
 
-    # Generate starter manifest & eval report
     export_manifests(repo_root=out_dir, include_cms=False)
     outcomes = evaluate_prompts(public_prompts, use_judge=False)
     save_eval_outcomes(outcomes, out_dir / "exports" / "evals_latest.json")
 
-    # Write public tests
     tests_out = out_dir / "tests"
     tests_out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(root / "tests" / "test_renderer_and_linter.py", tests_out / "test_renderer_and_linter.py")
@@ -671,7 +863,6 @@ def export_public_bundle(out_dir: Path, *, repo_root: Path | None = None) -> dic
         encoding="utf-8",
     )
 
-    # Write public README with open-core funnel CTAs
     total_vars = sum(len(p.variables) for p in public_prompts)
     total_evals = len(outcomes)
     (out_dir / "README.md").write_text(
@@ -712,7 +903,7 @@ def export_public_bundle(out_dir: Path, *, repo_root: Path | None = None) -> dic
         "`mpl-starter` is the open-source Community Edition. Explore the full ecosystem:\n\n"
         "- **[ejesse.com](https://www.ejesse.com)** — AI Architecture, Guides & Ecosystem Hub\n"
         "- **HustleHack Pro** — 138-Card CO-STAR Strategy Deck & Stack Synergy Engine\n"
-        "- **juicedUP Enterprise** — 379+ Production Zero-Trust System Directives, B2B Automation & Multi-Agent Orchestration\n\n"
+        "- **juicedUP Enterprise** — Production Zero-Trust System Directives, B2B Automation & Multi-Agent Orchestration\n\n"
         "## License\n\n"
         "MIT — see [LICENSE](LICENSE).\n",
         encoding="utf-8",
