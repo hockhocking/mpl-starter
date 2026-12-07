@@ -55,20 +55,78 @@ def _build_test_inputs(prompt: PromptDefinition, raw_inputs: dict[str, str]) -> 
     return merged
 
 
-def _call_gemini_judge(rendered_prompt: str, rubric: list[str], model: str = "gemini-2.5-flash") -> tuple[bool, str]:
-    """Optional live LLM-as-a-Judge evaluation via Gemini REST API when GEMINI_API_KEY is set."""
+DEFAULT_JUDGE_MODEL = "gemini-4-hydrogen"
+LEGACY_JUDGE_MODEL_ALIASES: dict[str, str] = {
+    "gemini-2.5-flash": "gemini-4-hydrogen",
+    "gemini-2.0-flash": "gemini-4-hydrogen",
+    "gemini-1.5-flash": "gemini-4-hydrogen",
+    "gemini-2.5-pro": "gemini-4-carbon",
+    "gemini-1.5-pro": "gemini-4-carbon",
+}
+
+
+def resolve_judge_model(model: str) -> str:
+    cleaned = (model or DEFAULT_JUDGE_MODEL).strip()
+    return LEGACY_JUDGE_MODEL_ALIASES.get(cleaned, cleaned)
+
+
+def _call_gemini_judge(
+    rendered_prompt: str,
+    rubric: list[str],
+    model: str = DEFAULT_JUDGE_MODEL,
+) -> tuple[bool, str]:
+    """Optional live LLM-as-a-Judge evaluation via Gemini 4 Interactions REST API."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable is required for --judge mode.")
 
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    target_model = resolve_judge_model(model)
+    interactions_url = "https://generativelanguage.googleapis.com/v1/interactions"
+    fallback_url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent"
+    )
 
     def _post(text_prompt: str) -> str:
-        payload = json.dumps({"contents": [{"parts": [{"text": text_prompt}]}]}).encode("utf-8")
-        req = urllib.request.Request(endpoint, data=payload, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        return body["candidates"][0]["content"]["parts"][0]["text"]
+        payload = json.dumps(
+            {
+                "model": target_model,
+                "input": text_prompt,
+                "store": False,
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            interactions_url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Api-Revision": "2026-05-20",
+                "x-goog-api-key": api_key,
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            outputs = body.get("outputs") or []
+            for item in outputs:
+                if isinstance(item, dict) and item.get("text"):
+                    return str(item["text"])
+        except Exception:
+            pass
+
+        legacy_payload = json.dumps(
+            {"contents": [{"parts": [{"text": text_prompt}]}]}
+        ).encode("utf-8")
+        legacy_req = urllib.request.Request(
+            fallback_url,
+            data=legacy_payload,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+        )
+        with urllib.request.urlopen(legacy_req, timeout=60) as resp:
+            legacy_body = json.loads(resp.read().decode("utf-8"))
+        return str(legacy_body["candidates"][0]["content"]["parts"][0]["text"])
 
     candidate_output = _post(rendered_prompt)
     rubric_bullets = "\n".join(f"- {item}" for item in rubric)
@@ -83,7 +141,7 @@ def _call_gemini_judge(rendered_prompt: str, rubric: list[str], model: str = "ge
     if "```" in verdict_raw:
         verdict_raw = verdict_raw.split("```")[1].lstrip("json").strip()
     verdict = json.loads(verdict_raw)
-    return bool(verdict.get("pass", False)), f"{model}: {verdict.get('summary', '')}"
+    return bool(verdict.get("pass", False)), f"{target_model}: {verdict.get('summary', '')}"
 
 
 def evaluate_prompts(
