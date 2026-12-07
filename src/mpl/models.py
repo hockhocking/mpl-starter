@@ -215,9 +215,10 @@ def default_repo_root() -> Path:
 def load_library(prompts_dir: Path | None = None) -> list[PromptDefinition]:
     """Load all YAML prompt definitions from `library/prompts/*.yaml`."""
     target_dir = prompts_dir or (default_repo_root() / "library" / "prompts")
+    loader_cls = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     prompts: list[PromptDefinition] = []
     for yaml_path in sorted(target_dir.glob("*.yaml")):
-        raw = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
+        raw = yaml.load(yaml_path.read_text(encoding="utf-8"), Loader=loader_cls) or {}
         for item in raw.get("prompts", []):
             prompts.append(PromptDefinition.from_dict(item, source_file=yaml_path.name))
     return prompts
