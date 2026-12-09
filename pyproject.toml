@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mpl-starter"
-version = "2026.12.6"
+version = "2026.12.7"
 description = "Open-source AI prompt linter, renderer, and evaluation CLI (mpl) + 41 tested starter prompts."
 readme = "README.md"
 license = { text = "MIT" }
@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-  "pytest>=8.0",
+  "pytest>=7.4",
 ]
 
 [project.scripts]

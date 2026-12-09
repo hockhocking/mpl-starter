@@ -796,7 +796,7 @@ def export_public_bundle(out_dir: Path, *, repo_root: Path | None = None) -> dic
         ']\n\n'
         '[project.optional-dependencies]\n'
         'dev = [\n'
-        '  "pytest>=8.0",\n'
+        '  "pytest>=7.4",\n'
         ']\n\n'
         '[project.scripts]\n'
         'mpl = "mpl.cli:main"\n\n'
