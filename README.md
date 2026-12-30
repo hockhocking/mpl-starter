@@ -44,6 +44,7 @@ Every prompt in `library/prompts/*.yaml` is scored `0–100` (10 pts per dimensi
 
 `mpl-starter` is the open-source Community Edition. Explore the full ecosystem:
 
+- **[prompts.ejesse.com](https://prompts.ejesse.com/)** — Master Prompt Library & Skills SST Web Workbench
 - **[ejesse.com](https://www.ejesse.com)** — AI Architecture, Guides & Ecosystem Hub
 - **HustleHack Pro** — 138-Card CO-STAR Strategy Deck & Stack Synergy Engine
 - **juicedUP Enterprise** — Production Zero-Trust System Directives, B2B Automation & Multi-Agent Orchestration

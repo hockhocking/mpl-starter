@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.7",
-  "tag": "v2026.12.7",
+  "version": "2026.12.16",
+  "tag": "v2026.12.16",
   "last_known_good_tag": "last-known-good",
   "prompts": 41,
-  "updated_at": "2026-12-07T12:43:34Z",
-  "notes": "Open-core sanitized starter bundle v2026.12.7 (41 prompts, 100/100 lint)."
+  "updated_at": "2026-12-30T20:56:35Z",
+  "notes": "Open-core sanitized starter bundle v2026.12.16 (41 prompts, 100/100 lint, SST parity)."
 }
